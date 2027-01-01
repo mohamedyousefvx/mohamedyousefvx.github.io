@@ -411,7 +411,7 @@ const makeGenie = () => {
   }
   const run = n => {
     id = 0; size(); if (on) { gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } if (c) { c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, VW, VH); }
-    jobs.forEach(j => { if (!j.t0) j.t0 = n; const wait = j.soft || 0, el0 = n - j.t0; if (el0 < wait) { if (j.live && !j.live()) return drop(j); return draw(j, j.card && !j.back ? 0 : 1, ss(el0 / wait)); } if (j.off) { j.off(); j.off = null; } if (j.park) { j.t0 = n - wait; return draw(j, 1, 1); } /* its picture melts over the real thing before it moves */ const u1 = Math.min(1, (el0 - wait) / j.ms); if (j.live && !j.live()) return drop(j); if (j.out) { const a = 1 - (n - j.out) / (j.back ? 120 : 280); if (a <= 0 || (j.back && !j.card)) return drop(j); draw(j, j.back ? 0 : 1, a * a * (3 - 2 * a)); return; } draw(j, j.back ? 1 - u1 : u1, 1); if (u1 >= 1) { j.out = n; j.done(); } });
+    jobs.forEach(j => { if (!j.t0) j.t0 = n; const wait = j.soft || 0, el0 = n - j.t0; if (el0 < wait) { if (j.live && !j.live()) return drop(j); return draw(j, j.card && !j.back ? 0 : 1, ss(el0 / wait)); } if (j.off) { j.off(); j.off = null; } if (j.park) { j.t0 = n - wait; return draw(j, 1, 1); } /* its picture melts over the real thing before it moves */ const u1 = Math.min(1, (el0 - wait) / j.ms); if (j.live && !j.live()) return drop(j); if (j.out) { const a = 1 - (n - j.out) / (j.back ? 240 : 280); if (a <= 0 || (j.back && !j.card)) return drop(j); draw(j, j.back ? 0 : 1, a * a * (3 - 2 * a)); return; } draw(j, j.back ? 1 - u1 : u1, 1); if (j.near && u1 > .7) { j.near(); j.near = null; } if (u1 >= 1) { j.out = n; j.done(); } });
     if (jobs.size) id = requestAnimationFrame(run); else { cv.style.display = 'none'; if (cf) cf.style.display = 'none'; }
   };
   const go = j => { if (!j.tex) go.ready(j); jobs.add(j); cv.style.display = ''; if (cf) cf.style.display = ''; if (!id) id = requestAnimationFrame(run); };
@@ -445,10 +445,10 @@ const slot = e => { const f = $('.fi', e); if (!f) return mouth(e, .45); return 
 const inView = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
 const land = b => b.classList.remove('wait', 'off');
 function openUp(b) {
-  if (!b.classList.contains('wait') || b.busy || !ready || !$('.win').classList.contains('up')) return; b.busy = true; b.classList.remove('off'); const im = $('img', b); if (im) im.loading = 'eager';
+  if (!b.classList.contains('wait') || b.busy || !ready || !$('.win').matches('.up,.pre')) return; b.busy = true; b.classList.remove('off'); const im = $('img', b); if (im) im.loading = 'eager';
   const go = () => {
     if (!b.isConnected) return; const near = () => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 90, w: r.width * .16 }; }, tab = performance.now() < burstEnd && inView(burst);
-    genie({ bmp: shot(b), from: tab ? mouth(burst, .7, .94) : near, to: () => b.getBoundingClientRect(), clip: () => $('#wbody').getBoundingClientRect(), ms: tab ? 860 : 720, live: () => b.isConnected, done: () => land(b) });
+    genie({ bmp: shot(b), from: tab ? mouth(burst, .7, .94) : near, to: () => b.getBoundingClientRect(), clip: () => $('#wbody').getBoundingClientRect(), ms: tab ? 860 : 720, live: () => b.isConnected && !b.cut, done: () => land(b) });
   };
   if (!im || (im.complete && im.naturalWidth)) go(); else { let ok = 0; const once = () => { if (!ok) { ok = 1; go(); } }; im.addEventListener('load', once, { once: true }); setTimeout(once, 900); }
 }
@@ -516,7 +516,7 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
     $$('.dots i', win).forEach(i => box(i.getBoundingClientRect(), getComputedStyle(i).backgroundColor)); { const t = $('.wt', win), r = t.getBoundingClientRect(); c.save(); c.beginPath(); c.rect(r.left - o.left, 0, r.width, 80); c.clip(); text(t); c.restore(); } box($('.leave', win).getBoundingClientRect(), '#FEE08D'); text($('.leave', win));
     c.save(); c.beginPath(); c.rect(0, v.top - o.top, o.width, v.height); c.clip(); box(bar.getBoundingClientRect(), 'rgba(255,255,255,.1)', 'rgba(255,247,224,.28)'); box($('.thumb', bar).getBoundingClientRect(), '#FEE7A3');
     const chips = $('#drawer').classList.contains('open') ? $$('#chips button') : []; chips.forEach(b => box(b.getBoundingClientRect(), b.getAttribute('aria-pressed') === 'true' ? '#FEE08D' : 'rgba(255,255,255,.1)', 'rgba(255,247,224,.2)')); [...$$('button', bar), ...chips].forEach(b => text(b, b.getAttribute('aria-pressed') === 'true' ? '#0F343D' : '#FFF7E0'));
-    $$('.card', body).forEach(b => { const r = b.getBoundingClientRect(); if (r.top < v.bottom && r.bottom > v.top) c.drawImage(shot(b), r.left - o.left, r.top - o.top, r.width, r.height); }); c.restore(); return e;
+    $$('.card:not(.wait)', body).forEach(b => { const r = b.getBoundingClientRect(); if (r.top < v.bottom && r.bottom > v.top) c.drawImage(shot(b), r.left - o.left, r.top - o.top, r.width, r.height); }); c.restore(); return e;
   }
   /* the front page of each folder is the folder's real page, drawn small while nobody is waiting for it. It is drawn again after a change in the dashboard or in the size of the window */
   const shape = () => { const a = win.offsetWidth / Math.max(1, win.offsetHeight), h = a >= 1 ? 12.2 / a : 10.6; ui.style.setProperty('--pw', (a >= 1 ? 12.2 : 10.6 * a).toFixed(3)); ui.style.setProperty('--ph', h.toFixed(3)); };
@@ -524,8 +524,7 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   const minis = async () => {
     const me = ++mini, ok = () => me === mini && state === 'out' && D; shape(); await calmly();
     for (const f of folds) {
-      const k = f.dataset.go; if (!ok()) return; if (k === 'best' && !picks().length) continue; os.classList.add('snap', 'still'); fill(k); for (let i = 0; i < 40 && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) { await wait(60); if (!ok()) return; }
-      await calmly(); if (!ok()) return; PK = clamp(f.offsetWidth * 1.15 * DPR() / win.offsetWidth, .25, 1); let e; try { e = winShot(); } finally { PK = 9; } const c = $('canvas', f); c.width = e.width; c.height = e.height; c.getContext('2d').drawImage(e, 0, 0); $('.pg', f).classList.add('on'); await calmly();
+      const k = f.dataset.go; if (!ok()) return; if (k === 'best' && !picks().length) continue; os.classList.add('snap', 'still'); fill(k); await calmly(); if (!ok()) return; PK = clamp(f.offsetWidth * 1.15 * DPR() / win.offsetWidth, .25, 1); let e; try { e = winShot(); } finally { PK = 9; } const c = $('canvas', f); c.width = e.width; c.height = e.height; c.getContext('2d').drawImage(e, 0, 0); $('.pg', f).classList.add('on'); await calmly();
     }
     if (ok()) os.classList.remove('snap', 'still');
   };
@@ -534,9 +533,12 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   const onScreen = () => { const v = body.getBoundingClientRect(); return $$('.card', body).filter(b => { const r = b.getBoundingClientRect(); return r.top < v.bottom && r.bottom > v.top; }); };
   const hush = on => { [...document.body.children].forEach(e => { if (e !== os && e !== $('#genie') && e !== cur && e !== ORD.tray && e.tagName !== 'DIALOG' && e.tagName !== 'SCRIPT') e.inert = on; }); os.inert = !on; };
 
-  const fill = k => { sec = k; cat = 'all'; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; hold.forEach(land); hold.clear(); onScreen().forEach(c => { const i = $('img', c); if (i) i.loading = 'eager'; }); };
+  const fill = k => { sec = k; cat = 'all'; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; const see = new Set(onScreen()); hold.forEach(c => { if (!see.has(c)) land(c); }); hold.clear(); see.forEach(c => { const i = $('img', c); if (i) i.loading = 'eager'; }); };
   const pictures = async n => { for (let i = 0; i < n && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40); };
-  const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { hush(true); os.classList.remove('snap'); ready = true; eager(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
+  /* the page opens empty, then its videos pour out of the name of the folder, one after the other */
+  const pour = () => { ready = true; const all = $$('.card.wait', body); if (calm.matches) return all.forEach(land); burst = $('[aria-pressed=true]', bar); burstEnd = performance.now() + 1600; all.sort((a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.top - q.top > 40 ? 1 : q.top - p.top > 40 ? -1 : p.left - q.left; }).forEach((c, i) => setTimeout(() => openUp(c), i * 85)); };
+  const settle = () => $$('.card.wait', body).forEach(c => { c.cut = true; land(c); });
+  const show = () => { win.classList.remove('pre'); win.classList.add('up'); if (!ready) pour(); setTimeout(() => { hush(true); os.classList.remove('snap'); eager(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
   const rectW = () => win.getBoundingClientRect();
   async function enter(b) {
     if (!usable || state !== 'out' || !D) return; prep(); state = 'busy'; backed = false; from = b; const k = b.dataset.go;
@@ -545,7 +547,7 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
     if (calm.matches) { cam = aim(); hold3(1); return show(); }
     b.classList.add('open'); ui.classList.add('hush'); const t0 = performance.now();
     win.classList.add('pre'); cam = aim(); hold3(0); await wait(30); await pictures(10);
-    const sheet = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 1000, off: () => b.classList.add('away'), done: show })); await frame(); await frame(); const go = travel(0, 1, 1100); await wait(Math.max(160, 430 - (performance.now() - t0))); ui.classList.add('busy'); genie(sheet); await go;
+    const sheet = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 900, off: () => b.classList.add('away'), near: pour, done: show })); await frame(); await frame(); const go = travel(0, 1, 1100); await wait(Math.max(160, 430 - (performance.now() - t0))); ui.classList.add('busy'); genie(sheet); await go;
   }
   /* from folder to folder: the window goes back into its folder, the camera glides across the desktop, and the next window comes out of its own folder. Everything heavy happens in the short moment when the picture of the old window covers the screen and nothing moves */
   const glideTo = (a, b, ms) => new Promise(ok => {
@@ -555,13 +557,13 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   });
   hop = k => { const b = $(`.fold[data-go="${k}"]`, ui); if (state === 'busy') return true; if (state !== 'in' || calm.matches || !b || !from?.classList.contains('fold')) { if (b && state === 'in') { from = b; cam = aim(); hold3(1); } return false; } move(from, b, k); return true; };
   async function move(a, b, k) {
-    state = 'busy'; backed = false; ready = false; $$('#tabs button').forEach(t => t.setAttribute('aria-pressed', t.dataset.k === k)); $('#tabs').classList.add('go'); slide(); await wait(325);
+    state = 'busy'; backed = false; settle(); ready = false; $$('#tabs button').forEach(t => t.setAttribute('aria-pressed', t.dataset.k === k)); $('#tabs').classList.add('go'); slide(); await wait(325);
     const away = genie.ready(leafOf(a, { bmp: winShot(), back: true, soft: 120, park: true, ms: 620, done: () => a.classList.remove('away', 'open') })); a.classList.add('open', 'away'); genie(away); await wait(150);
-    win.classList.remove('up'); win.classList.add('pre'); os.classList.add('snap', 'still'); fill(k); $('#tabs').classList.remove('go'); await pictures(6); const next = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 900, off: () => b.classList.add('away'), done: show })); await frame(); away.park = false;
+    win.classList.remove('up'); win.classList.add('pre'); os.classList.add('snap', 'still'); fill(k); $('#tabs').classList.remove('go'); await pictures(6); const next = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 900, off: () => b.classList.add('away'), near: pour, done: show })); await frame(); away.park = false;
     await wait(430); const go = glideTo(a, b, 700); await wait(200); b.classList.add('open'); await wait(250); genie(next); await go;
   }
   async function leave() {
-    if (state !== 'in') return; state = 'busy'; ready = false; const end = () => { os.classList.remove('on'); ui.classList.remove('hush', 'busy'); scene.style.transform = lid.style.transform = ''; pose(); document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open', 'away');  from && from.focus({ preventScroll: true }); wake(); };
+    if (state !== 'in') return; state = 'busy'; settle(); ready = false; const end = () => { os.classList.remove('on'); ui.classList.remove('hush', 'busy'); scene.style.transform = lid.style.transform = ''; pose(); document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open', 'away');  from && from.focus({ preventScroll: true }); wake(); };
     if (calm.matches) { win.classList.remove('up'); return end(); }
     const bmp = winShot(); cam = aim(); hold3(1); if (from) from.classList.add('open', 'away'); const sheet = genie.ready(from ? leafOf(from, { bmp, back: true, soft: 130, ms: 700, done: () => from.classList.remove('away', 'open') }) : { bmp, back: true, soft: 130, up: true, from: slot(ui), to: rectW, ms: 620, done: () => {} }); await frame(); genie(sheet); setTimeout(() => win.classList.remove('up'), 150);
     await wait(440); ui.classList.remove('busy'); await travel(1, 0, 1000); end();
