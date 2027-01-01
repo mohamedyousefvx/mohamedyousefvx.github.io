@@ -612,7 +612,7 @@ async function opening(ids) {
   })); opened(); tick();
 }
 /* the blurred pictures inside the glass */
-const frost = k => $$(`.fold[data-go="${k}"]`).forEach(f => $$('.gl b', f).forEach((b, i) => { const u = `url("${$$('.fi > img', f)[i]?.getAttribute('src') || ''}")`; if (b.style.backgroundImage !== u) b.style.backgroundImage = u; }));
+const frost = k => $$(`.fold[data-go="${k}"]`).forEach(f => $$('.pane b', f).forEach((b, i) => { const u = `url("${$$('.fi > img', f)[i]?.getAttribute('src') || ''}")`; if (b.style.backgroundImage !== u) b.style.backgroundImage = u; }));
 const heading = $$('.hello b').map(b => ({ b, text: '' }));
 /* puts everything the dashboard can change on the page; runs again on every keystroke in its preview */
 function paint(d) {
