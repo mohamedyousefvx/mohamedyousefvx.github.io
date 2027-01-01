@@ -504,3 +504,4 @@ dialog.bye::backdrop{opacity:0;transition:opacity .22s}dialog.bye>*{opacity:0;tr
 @media (max-width:860px){.cell:after{border-radius:22px}.acts .pick{gap:5px;padding:0 12px 0 8px;border-radius:17px;font-size:12.5px}.acts .pick .lg{display:none}.acts .pick .sm{display:inline}}
 .acts .pick[aria-pressed=true],.acts .pick[aria-pressed=true]:hover{background:var(--yel);color:var(--blue)}.acts .pick:hover{background:rgba(62,135,144,.95)}
 @media (max-width:350px){.acts{gap:3px}.acts .act{width:30px;height:30px}.acts .pick{width:auto;padding:0 9px 0 6px;font-size:12px}.acts .pick svg{width:15px;height:15px}}
+#player>.x{z-index:5;box-shadow:0 4px 18px rgba(3,20,25,.45)}
