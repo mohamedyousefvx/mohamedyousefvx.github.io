@@ -337,6 +337,7 @@ const hit = () => (sec === 'best' ? picks() : pub().filter(p => p.section === se
 const catName = p => (D.sections[p.section]?.categories.find(c => c.id === p.category) || {}).label || '';
 const btn = (label, on, fn) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('aria-pressed', on); b.addEventListener('click', () => { tapped = b; fn(); }); return b; };
 let tapped = null; /* the word that was pressed: its videos come out of it */
+const pressedWord = () => tapped?.isConnected && tapped.closest('#chips') && $('#drawer').classList.contains('open') ? tapped : $('#tabs [aria-pressed=true]');
 function filters() {
   const all = pub(), box = $('#tabs'), tabs = Object.keys(D.sections).flatMap((k, i) => i ? [k] : [k, 'best']).filter(k => k === 'best' ? picks().length : all.some(p => p.section === k)).map(k => [k, nameOf(k)]);
   if (!box.children.length) { box.append(el('i', 'thumb'), ...tabs.map(([k, l]) => { const b = btn(l, false, () => { if (sec === k || hop?.(k)) return; sec = k; cat = 'all'; filters(); swap(); }); b.dataset.k = k; return b; })); document.fonts && document.fonts.ready.then(slide); }
@@ -351,7 +352,7 @@ let tabX = 0;
 function slide() { const box = $('#tabs'), b = $('[aria-pressed=true]', box); if (!b) return; box.classList.toggle('back', b.offsetLeft < tabX); tabX = b.offsetLeft; box.style.setProperty('--tl', b.offsetLeft + 'px'); box.style.setProperty('--tr', box.clientWidth - b.offsetLeft - b.offsetWidth + 'px'); }
 addEventListener('resize', () => D && slide());
 let sw = 0;
-function swap() { const g = $('#grid'); clearTimeout(sw); if (calm.matches) return grid(); g.style.minHeight = g.offsetHeight + 'px'; g.classList.add('bye'); sw = setTimeout(() => { g.classList.remove('bye'); $('#wbody').scrollTo({ top: 0 }); $('#os').classList.remove('still'); hold.clear(); burst = tapped && tapped.isConnected ? tapped : $('#tabs [aria-pressed=true]'); burstEnd = performance.now() + 900; grid(); setTimeout(() => g.style.minHeight = '', 60); }, 220); }
+function swap() { const g = $('#grid'); clearTimeout(sw); if (calm.matches) return grid(); g.style.minHeight = g.offsetHeight + 'px'; g.classList.add('bye'); sw = setTimeout(() => { g.classList.remove('bye'); $('#wbody').scrollTo({ top: 0 }); $('#os').classList.remove('still'); hold.clear(); burst = pressedWord(); burstEnd = performance.now() + 900; grid(); setTimeout(() => g.style.minHeight = '', 60); }, 220); }
 let cols = [], cn = 0;
 const count = () => innerWidth <= 860 ? 2 : innerWidth <= 1180 ? 3 : 4;
 function grid(keep) { cn = count(); const g = $('#grid'); cols = Array.from({ length: cn }, () => ({ e: el('div', 'col'), h: 0 })); g.replaceChildren(...cols.map(c => c.e)); const n = keep ? shown : STEP(); shown = 0; add(n); }
@@ -451,7 +452,7 @@ const flight = b => {
 /* Everything heavy about the videos that are about to come out (reading the picture, drawing the cover, handing it to the graphics card) is done here, while nothing moves. After that a flight is only a few numbers per frame */
 let primed = [], primes = 0;
 async function prime(cards) {
-  const me = ++primes; primed.forEach(b => { if (b.job) { lamp?.free(b.job); b.job = null; } }); primed = cards; burst = $('#tabs [aria-pressed=true]'); burstEnd = performance.now() + 4000;
+  const me = ++primes; primed.forEach(b => { if (b.job) { lamp?.free(b.job); b.job = null; } }); primed = cards; burst = pressedWord(); burstEnd = performance.now() + 4000;
   await Promise.race([Promise.all(cards.map(b => { const im = $('img', b); if (!im) return 0; im.loading = 'eager'; return im.decode().catch(() => 0); })), new Promise(r => setTimeout(r, 450))]);
   for (const b of cards) { if (me !== primes || !b.isConnected) return; const im = $('img', b); if (im && !(im.complete && im.naturalWidth)) continue; b.job = genie.ready(flight(b)); await new Promise(r => requestAnimationFrame(r)); }
 }
@@ -546,10 +547,10 @@ async function seatCards() {
   const onScreen = () => { const v = body.getBoundingClientRect(); return $$('.card', body).filter(b => { const r = b.getBoundingClientRect(); return r.top < v.bottom && r.bottom > v.top; }); };
   const hush = on => { [...document.body.children].forEach(e => { if (e !== os && e !== $('#genie') && e !== cur && e !== ORD.tray && e.tagName !== 'DIALOG' && e.tagName !== 'SCRIPT') e.inert = on; }); os.inert = !on; };
 
-  const fill = k => { sec = k; cat = 'all'; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; const see = new Set(onScreen()); hold.forEach(c => { if (!see.has(c)) land(c); }); hold.clear(); see.forEach(c => { const i = $('img', c); if (i) i.loading = 'eager'; }); };
+  const fill = k => { sec = k; cat = 'all'; tapped = null; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; const see = new Set(onScreen()); hold.forEach(c => { if (!see.has(c)) land(c); }); hold.clear(); see.forEach(c => { const i = $('img', c); if (i) i.loading = 'eager'; }); };
   const pictures = async n => { for (let i = 0; i < n && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40); };
   /* the page opens empty, then its videos pour out of the name of the folder, one after the other */
-  const pour = () => { ready = true; const all = $$('.card.wait', body); if (calm.matches) { all.forEach(land); return; } burst = $('[aria-pressed=true]', bar); burstEnd = performance.now() + 1600; all.sort(rows).forEach((c, i) => setTimeout(() => openUp(c), i * GAP)); };
+  const pour = () => { ready = true; const all = $$('.card.wait', body); if (calm.matches) { all.forEach(land); return; } burst = pressedWord(); burstEnd = performance.now() + 1600; all.sort(rows).forEach((c, i) => setTimeout(() => openUp(c), i * GAP)); };
   let resting = 0; const settle = () => $$('.card.wait', body).forEach(c => { c.cut = true; land(c); });
   const show = () => { win.classList.remove('pre'); win.classList.add('up'); if (!ready) pour(); os.inert = false; setTimeout(() => { state = 'in'; if (backed) return leave(); rest(); }, 320); };
   /* the page behind is switched off, and the other pictures are fetched, only once the last video has landed */
