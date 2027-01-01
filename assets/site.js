@@ -370,9 +370,13 @@ const makeGenie = () => {
   if (gl) {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); return o; }, p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, `in vec2 p; uniform vec4 S; uniform vec4 G; uniform vec2 T; uniform vec2 V; out vec2 uv; void main(){ float y = mix(G.x, G.y, p.y), q = clamp((y - G.z) / (G.w - G.z), 0., 1.); q = q * q * (3. - 2. * q); float l = mix(S.x - S.z * .5, T.x, q), r = mix(S.x + S.z * .5, T.y, q); uv = p; gl_Position = vec4(mix(l, r, p.x) / V.x * 2. - 1., 1. - y / V.y * 2., 0., 1.); }`));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'in vec2 uv; uniform sampler2D I; uniform float A; out vec4 o; void main(){ o = texture(I, uv) * A; }')); gl.linkProgram(p); on = gl.getProgramParameter(p, gl.LINK_STATUS);
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `in vec2 uv; uniform sampler2D I; uniform float A, D; uniform vec4 P, R; out vec4 o;
+      /* P: width, height, corner, glass left (0 to 1) of a page that grows out of its folder; R: width of its yellow rim */
+      void main(){ if (P.x < .5) { o = texture(I, uv) * A; return; } vec2 q = (uv - .5) * P.xy, e = abs(q) - P.xy * .5 + P.z; float s = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - P.z, g = P.w, edge = clamp(.5 - s * D, 0., 1.);
+        vec4 t = texture(I, uv); vec3 yel = vec3(.996, .871, .518), c = mix(yel * .5, t.rgb, 1.) + yel * .6 * (1. - t.a) * g; float a = mix(t.a, 1., g); c = mix(c, yel, .24 * g * a);
+        float w = dot(uv, vec2(.62, .38)) * 1.; c = mix(c, vec3(a), g * (w < .27 ? mix(.42, .08, w / .27) : .08 * max(0., 1. - (w - .27) / .14))); float rim = clamp((s + R.x) * D + .5, 0., 1.) * .92 * min(1., g * 1.6); c = mix(c, vec3(.996, .894, .62), rim); a = mix(a, 1., rim); o = vec4(c, a) * edge * A; }`)); gl.linkProgram(p); on = gl.getProgramParameter(p, gl.LINK_STATUS);
     if (on) {
-      gl.useProgram(p); u = Object.fromEntries(['S', 'G', 'T', 'V', 'A'].map(n => [n, gl.getUniformLocation(p, n)])); const v = [], C = 6; for (let r = 0; r < ROWS; r++) for (let n = 0; n < C; n++) { const a = n / C, b = (n + 1) / C, d = r / ROWS, e = (r + 1) / ROWS; v.push(a, d, b, d, b, e, a, d, b, e, a, e); }
+      gl.useProgram(p); u = Object.fromEntries(['S', 'G', 'T', 'V', 'A', 'P', 'R', 'D'].map(n => [n, gl.getUniformLocation(p, n)])); const v = [], C = 6; for (let r = 0; r < ROWS; r++) for (let n = 0; n < C; n++) { const a = n / C, b = (n + 1) / C, d = r / ROWS, e = (r + 1) / ROWS; v.push(a, d, b, d, b, e, a, d, b, e, a, e); }
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); const at = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); aniso = gl.getExtension('EXT_texture_filter_anisotropic'); me_n = v.length / 2;
     }
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); on = false; jobs.forEach(j => j.tex = null); });
@@ -382,7 +386,15 @@ const makeGenie = () => {
   const load = j => { if (!on) return flat(); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, j.bmp); } catch { gl.deleteTexture(t); return flat(); } gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); j.tex = t; };
   const drop = j => { jobs.delete(j); if (j.tex && on) gl.deleteTexture(j.tex); j.tex = null; };
   const size = () => { k = DPR(); VW = cv.clientWidth; VH = cv.clientHeight; const w = Math.round(VW * k), h = Math.round(VH * k); [cv, cf].forEach(e => { if (e && (e.width !== w || e.height !== h)) { e.width = w; e.height = h; } }); };
+  /* a page on its way between its small card in the folder and the whole screen: it only grows, nothing bends, and the yellow glass leaves it on the way */
+  const GROW = bez(.6, 0, .14, 1);
+  function leaf(j, u1, a) {
+    const A = j.card(), B = j.to(), e = GROW(u1), w = A.width * Math.pow(B.width / A.width, e), m = (w - A.width) / (B.width - A.width), h = lerp(A.height, B.height, m), x = lerp(A.left, B.left, m), y = lerp(A.top, B.top, m) - Math.sin(Math.PI * clamp(e * 1.15)) * A.height * .18, g = 1 - ss(clamp((u1 - .12) / .66)), un = A.width / j.unit(), r = lerp(un * .9, j.r, m), rim = un * .3 * (w / A.width) * (1 - m * .9), rest = u1 >= .999, px = v => Math.round(v * k) / k;
+    if (j.tex && on) { gl.disable(gl.SCISSOR_TEST); gl.bindTexture(gl.TEXTURE_2D, j.tex); const X = rest ? px(B.left) : x, Y = rest ? px(B.top) : y, W = rest ? j.bmp.width / k : w, H = rest ? j.bmp.height / k : h; gl.uniform4f(u.S, X, Y, W, 0); gl.uniform4f(u.G, Y, Y + H, Y - 2, Y - 1); gl.uniform2f(u.T, X, X + W); gl.uniform2f(u.V, VW, VH); gl.uniform1f(u.A, a); gl.uniform1f(u.D, k); gl.uniform4f(u.P, rest ? 0 : W, H, r, g); gl.uniform4f(u.R, rim, 0, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, me_n); gl.uniform4f(u.P, 0, 0, 0, 0); return; }
+    c.save(); c.globalAlpha = a; c.beginPath(); c.roundRect(x, y, w, h, r); c.clip(); c.drawImage(j.bmp, x, y, w, h); if (g > 0) { c.fillStyle = `rgba(254,222,132,${.3 * g})`; c.fillRect(x, y, w, h); c.strokeStyle = `rgba(254,228,158,${.9 * g})`; c.lineWidth = rim * 2; c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke(); } c.restore();
+  }
   function draw(j, u1, a) {
+    if (j.card) return leaf(j, u1, a);
     /* up: pulled out through the open top of a folder, head first, then its foot leaves the folder and spreads. over: a window opens over its own source: its foot drops first, then its narrow top rises and widens */
     const S = j.from(), T = j.to(), up = j.up, over = !up && S.y > T.top + 40, bot = up ? lerp(S.y, T.bottom, TAIL(clamp((u1 - .26) / .74))) : lerp(S.y, T.bottom, LEAD(clamp(u1 / (over ? .6 : .72)))), top = up ? lerp(S.y, T.top, LEAD(clamp(u1 / .6))) : lerp(S.y, T.top, TAIL(clamp((u1 - .26) / .74))), open = Math.max(1, T.height * .8 * (1 - ss(clamp((u1 - .34) / .62)))), neck = up ? bot - open : over ? top + open : Math.max(S.y + 1, lerp(T.top + Math.min(T.height, VH * .55) * .6, T.top, ss(clamp((u1 - .3) / .6)))), H = bot - top, base = up ? bot : over ? top : S.y; if (H < 1) return;
     const al = clamp(u1 / .06) * a, q = j.clip && j.clip(), done = up || over ? open <= 1 : top >= neck - .5;
@@ -399,14 +411,15 @@ const makeGenie = () => {
   }
   const run = n => {
     id = 0; size(); if (on) { gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } if (c) { c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, VW, VH); }
-    jobs.forEach(j => { if (!j.t0) j.t0 = n; const wait = j.soft || 0, el0 = n - j.t0; if (el0 < wait) { if (j.live && !j.live()) return drop(j); return draw(j, 1, ss(el0 / wait)); } if (j.park) { j.t0 = n - wait; return draw(j, 1, 1); } /* its picture melts over the real thing before it moves */ const u1 = Math.min(1, (el0 - wait) / j.ms); if (j.live && !j.live()) return drop(j); if (j.out) { const a = 1 - (n - j.out) / 280; if (a <= 0 || j.back) return drop(j); draw(j, 1, a * a * (3 - 2 * a)); return; } draw(j, j.back ? 1 - u1 : u1, 1); if (u1 >= 1) { j.out = n; j.done(); } });
+    jobs.forEach(j => { if (!j.t0) j.t0 = n; const wait = j.soft || 0, el0 = n - j.t0; if (el0 < wait) { if (j.live && !j.live()) return drop(j); return draw(j, j.card && !j.back ? 0 : 1, ss(el0 / wait)); } if (j.off) { j.off(); j.off = null; } if (j.park) { j.t0 = n - wait; return draw(j, 1, 1); } /* its picture melts over the real thing before it moves */ const u1 = Math.min(1, (el0 - wait) / j.ms); if (j.live && !j.live()) return drop(j); if (j.out) { const a = 1 - (n - j.out) / (j.back ? 120 : 280); if (a <= 0 || (j.back && !j.card)) return drop(j); draw(j, j.back ? 0 : 1, a * a * (3 - 2 * a)); return; } draw(j, j.back ? 1 - u1 : u1, 1); if (u1 >= 1) { j.out = n; j.done(); } });
     if (jobs.size) id = requestAnimationFrame(run); else { cv.style.display = 'none'; if (cf) cf.style.display = 'none'; }
   };
   const go = j => { if (!j.tex) go.ready(j); jobs.add(j); cv.style.display = ''; if (cf) cf.style.display = ''; if (!id) id = requestAnimationFrame(run); };
   go.ready = j => { load(j); return j; }; return go;
 };
 let lamp = null; const genie = j => (lamp ||= makeGenie())(j); genie.ready = j => (lamp ||= makeGenie()).ready(j);
-const paper = (w, h) => { const k = DPR(), e = document.createElement('canvas'); e.width = Math.max(1, Math.round(w * k)); e.height = Math.max(1, Math.round(h * k)); const c = e.getContext('2d'); c.scale(k, k); return [e, c]; };
+let PK = 9; /* lets the small pages in the folders be drawn small */
+const paper = (w, h) => { const k = Math.min(DPR(), PK), e = document.createElement('canvas'); e.width = Math.max(1, Math.round(w * k)); e.height = Math.max(1, Math.round(h * k)); const c = e.getContext('2d'); c.scale(k, k); return [e, c]; };
 /* writes an element's text exactly where the browser put it, line by line */
 function ink(c, root, ox, oy, col) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), g = document.createRange(); let n;
@@ -500,27 +513,39 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   function winShot() {
     const o = win.getBoundingClientRect(), v = body.getBoundingClientRect(), [e, c] = paper(o.width, o.height), box = (r, fill, line) => { c.beginPath(); c.roundRect(r.left - o.left + (line ? .5 : 0), r.top - o.top + (line ? .5 : 0), r.width - (line ? 1 : 0), r.height - (line ? 1 : 0), 99); c.fillStyle = fill; c.fill(); if (line) { c.strokeStyle = line; c.stroke(); } }, text = (b, col) => ink(c, b, o.left, o.top, col);
     c.beginPath(); c.roundRect(0, 0, o.width, o.height, parseFloat(getComputedStyle(win).borderRadius)); c.clip(); const g = c.createLinearGradient(0, 0, 0, o.height); g.addColorStop(0, '#174b57'); g.addColorStop(1, '#0f3843'); c.fillStyle = g; c.fillRect(0, 0, o.width, o.height); c.fillStyle = '#1c515d'; c.fillRect(0, 0, o.width, v.top - o.top);
-    $$('.dots i', win).forEach(i => box(i.getBoundingClientRect(), getComputedStyle(i).backgroundColor)); text($('.wt', win)); box($('.leave', win).getBoundingClientRect(), '#FEE08D'); text($('.leave', win));
+    $$('.dots i', win).forEach(i => box(i.getBoundingClientRect(), getComputedStyle(i).backgroundColor)); { const t = $('.wt', win), r = t.getBoundingClientRect(); c.save(); c.beginPath(); c.rect(r.left - o.left, 0, r.width, 80); c.clip(); text(t); c.restore(); } box($('.leave', win).getBoundingClientRect(), '#FEE08D'); text($('.leave', win));
     c.save(); c.beginPath(); c.rect(0, v.top - o.top, o.width, v.height); c.clip(); box(bar.getBoundingClientRect(), 'rgba(255,255,255,.1)', 'rgba(255,247,224,.28)'); box($('.thumb', bar).getBoundingClientRect(), '#FEE7A3');
     const chips = $('#drawer').classList.contains('open') ? $$('#chips button') : []; chips.forEach(b => box(b.getBoundingClientRect(), b.getAttribute('aria-pressed') === 'true' ? '#FEE08D' : 'rgba(255,255,255,.1)', 'rgba(255,247,224,.2)')); [...$$('button', bar), ...chips].forEach(b => text(b, b.getAttribute('aria-pressed') === 'true' ? '#0F343D' : '#FFF7E0'));
     $$('.card', body).forEach(b => { const r = b.getBoundingClientRect(); if (r.top < v.bottom && r.bottom > v.top) c.drawImage(shot(b), r.left - o.left, r.top - o.top, r.width, r.height); }); c.restore(); return e;
   }
+  /* the front page of each folder is the folder's real page, drawn small while nobody is waiting for it. It is drawn again after a change in the dashboard or in the size of the window */
+  const shape = () => { const a = win.offsetWidth / Math.max(1, win.offsetHeight), h = a >= 1 ? 12.2 / a : 10.6; ui.style.setProperty('--pw', (a >= 1 ? 12.2 : 10.6 * a).toFixed(3)); ui.style.setProperty('--ph', h.toFixed(3)); };
+  let mini = 0; const calmly = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 500 }) : setTimeout(r, 60));
+  const minis = async () => {
+    const me = ++mini, ok = () => me === mini && state === 'out' && D; shape(); await calmly();
+    for (const f of folds) {
+      const k = f.dataset.go; if (!ok()) return; if (k === 'best' && !picks().length) continue; os.classList.add('snap', 'still'); fill(k); for (let i = 0; i < 40 && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) { await wait(60); if (!ok()) return; }
+      await calmly(); if (!ok()) return; PK = clamp(f.offsetWidth * 1.15 * DPR() / win.offsetWidth, .25, 1); let e; try { e = winShot(); } finally { PK = 9; } const c = $('canvas', f); c.width = e.width; c.height = e.height; c.getContext('2d').drawImage(e, 0, 0); $('.pg', f).classList.add('on'); await calmly();
+    }
+    if (ok()) os.classList.remove('snap', 'still');
+  };
+  let miniT = 0; const remini = ms => { clearTimeout(miniT); miniT = setTimeout(minis, ms); }; shape(); addEventListener('resize', () => { shape(); if (prepped) remini(500); }); addEventListener('pages', () => remini(60));
+  const pageOf = f => $('.pg', f), leafOf = (f, o) => ({ ...o, card: () => pageOf(f).getBoundingClientRect(), unit: () => parseFloat(ui.style.getPropertyValue('--pw')), to: rectW, r: parseFloat(getComputedStyle(win).borderRadius) || 24 });
   const onScreen = () => { const v = body.getBoundingClientRect(); return $$('.card', body).filter(b => { const r = b.getBoundingClientRect(); return r.top < v.bottom && r.bottom > v.top; }); };
   const hush = on => { [...document.body.children].forEach(e => { if (e !== os && e !== $('#genie') && e !== cur && e !== ORD.tray && e.tagName !== 'DIALOG' && e.tagName !== 'SCRIPT') e.inert = on; }); os.inert = !on; };
 
   const fill = k => { sec = k; cat = 'all'; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; hold.forEach(land); hold.clear(); onScreen().forEach(c => { const i = $('img', c); if (i) i.loading = 'eager'; }); };
   const pictures = async n => { for (let i = 0; i < n && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40); };
   const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { hush(true); os.classList.remove('snap'); ready = true; eager(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
-  const pulse = b => b.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }), rectW = () => win.getBoundingClientRect();
+  const rectW = () => win.getBoundingClientRect();
   async function enter(b) {
     if (!usable || state !== 'out' || !D) return; prep(); state = 'busy'; backed = false; from = b; const k = b.dataset.go;
     os.classList.add('snap', 'on', 'still'); seat(); ready = false; fill(k);
     document.documentElement.classList.add('inos'); try { history.pushState({ os: 1 }, ''); pushed = true; } catch { pushed = false; }
     if (calm.matches) { cam = aim(); hold3(1); return show(); }
-    b.classList.add('open'); ui.classList.add('hush');
+    b.classList.add('open'); ui.classList.add('hush'); const t0 = performance.now();
     win.classList.add('pre'); cam = aim(); hold3(0); await wait(30); await pictures(10);
-    const sheet = genie.ready({ bmp: winShot(), up: true, from: slot(b), to: () => win.getBoundingClientRect(), ms: 900, done: show }); await frame(); await frame(); const go = travel(0, 1, 1000); await wait(400); ui.classList.add('busy'); await wait(160);
-    pulse(b); genie(sheet); await go;
+    const sheet = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 1000, off: () => b.classList.add('away'), done: show })); await frame(); await frame(); const go = travel(0, 1, 1100); await wait(Math.max(160, 430 - (performance.now() - t0))); ui.classList.add('busy'); genie(sheet); await go;
   }
   /* from folder to folder: the window goes back into its folder, the camera glides across the desktop, and the next window comes out of its own folder. Everything heavy happens in the short moment when the picture of the old window covers the screen and nothing moves */
   const glideTo = (a, b, ms) => new Promise(ok => {
@@ -531,15 +556,15 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   hop = k => { const b = $(`.fold[data-go="${k}"]`, ui); if (state === 'busy') return true; if (state !== 'in' || calm.matches || !b || !from?.classList.contains('fold')) { if (b && state === 'in') { from = b; cam = aim(); hold3(1); } return false; } move(from, b, k); return true; };
   async function move(a, b, k) {
     state = 'busy'; backed = false; ready = false; $$('#tabs button').forEach(t => t.setAttribute('aria-pressed', t.dataset.k === k)); $('#tabs').classList.add('go'); slide(); await wait(325);
-    const away = genie.ready({ bmp: winShot(), back: true, soft: 120, park: true, up: true, from: slot(a), to: rectW, ms: 540, done: () => {} }); genie(away); await wait(150);
-    win.classList.remove('up'); win.classList.add('pre'); os.classList.add('snap', 'still'); fill(k); $('#tabs').classList.remove('go'); await pictures(6); const next = genie.ready({ bmp: winShot(), up: true, from: slot(b), to: rectW, ms: 840, done: show }); await frame(); away.park = false;
-    await wait(300); const go = glideTo(a, b, 680); await wait(110); b.classList.add('open'); await wait(130); a.classList.remove('open'); await wait(170); pulse(b); genie(next); await go;
+    const away = genie.ready(leafOf(a, { bmp: winShot(), back: true, soft: 120, park: true, ms: 620, done: () => a.classList.remove('away', 'open') })); a.classList.add('open', 'away'); genie(away); await wait(150);
+    win.classList.remove('up'); win.classList.add('pre'); os.classList.add('snap', 'still'); fill(k); $('#tabs').classList.remove('go'); await pictures(6); const next = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 900, off: () => b.classList.add('away'), done: show })); await frame(); away.park = false;
+    await wait(430); const go = glideTo(a, b, 700); await wait(200); b.classList.add('open'); await wait(250); genie(next); await go;
   }
   async function leave() {
-    if (state !== 'in') return; state = 'busy'; ready = false; const end = () => { os.classList.remove('on'); ui.classList.remove('hush', 'busy'); scene.style.transform = lid.style.transform = ''; pose(); document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open'); from && from.focus({ preventScroll: true }); wake(); };
+    if (state !== 'in') return; state = 'busy'; ready = false; const end = () => { os.classList.remove('on'); ui.classList.remove('hush', 'busy'); scene.style.transform = lid.style.transform = ''; pose(); document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open', 'away');  from && from.focus({ preventScroll: true }); wake(); };
     if (calm.matches) { win.classList.remove('up'); return end(); }
-    const bmp = winShot(); cam = aim(); hold3(1); const sheet = genie.ready({ bmp, back: true, soft: 130, up: true, from: slot(from || ui), to: () => win.getBoundingClientRect(), ms: 620, done: () => {} }); await frame(); genie(sheet); setTimeout(() => win.classList.remove('up'), 150);
-    await wait(440); ui.classList.remove('busy'); setTimeout(() => from && from.classList.remove('open'), 260); await travel(1, 0, 900); end();
+    const bmp = winShot(); cam = aim(); hold3(1); if (from) from.classList.add('open', 'away'); const sheet = genie.ready(from ? leafOf(from, { bmp, back: true, soft: 130, ms: 700, done: () => from.classList.remove('away', 'open') }) : { bmp, back: true, soft: 130, up: true, from: slot(ui), to: rectW, ms: 620, done: () => {} }); await frame(); genie(sheet); setTimeout(() => win.classList.remove('up'), 150);
+    await wait(440); ui.classList.remove('busy'); await travel(1, 0, 1000); end();
   }
   const ask = () => { if (state !== 'in') return; if (pushed) { pushed = false; history.back(); setTimeout(leave, 160); } else leave(); };
   let backed = false; /* back was pressed while the window was still opening */
@@ -615,8 +640,18 @@ async function opening(ids) {
     } catch { shown5[i] = ''; }
   })); opened(); tick();
 }
+/* a long name gets smaller, then takes a second line, and never pushes its folder or touches the next one */
+const tight = (e, over, min, v = '--sq') => { e.style.removeProperty(v); for (let f = 1; f > min && over(e); f -= .04) e.style.setProperty(v, f.toFixed(2)); };
+const fitNames = () => {
+  const nav = $('.nav nav'); tight(nav, e => e.getBoundingClientRect().right > $('.nav').getBoundingClientRect().right - 5, .5);
+  $$('.clip span, .saved b, .rw span').forEach(e => tight(e, e => e.scrollWidth > e.clientWidth + 1 || (e.tagName === 'B' && e.offsetWidth > e.parentNode.offsetWidth * .9), .55));
+  const one = (e, line, min) => { e.style.removeProperty('--fit'); for (let f = 1; f > min && e.offsetHeight > line(e) * 1.5; f -= .05) e.style.setProperty('--fit', f.toFixed(2)); };
+  $$('.fold .fl').forEach(e => { const line = e => parseFloat(getComputedStyle(e).fontSize) * 1.22; one(e, line, .86); const one1 = getComputedStyle(e).webkitLineClamp === '1'; if (one1) tight(e, e => e.scrollHeight > line(e) * 1.5, .58, '--fit'); });
+  $$('.desk .hello > *').forEach(e => { e.style.removeProperty('--fit'); const w = e.clientWidth; if (e.scrollWidth > w + 1) e.style.setProperty('--fit', Math.max(.4, w / e.scrollWidth).toFixed(3)); });
+};
+addEventListener('resize', () => D && fitNames());
 /* the blurred pictures inside the glass */
-const frost = k => $$(`.fold[data-go="${k}"]`).forEach(f => $$('.pane b', f).forEach((b, i) => { const u = `url("${$$('.sl img', f)[i]?.getAttribute('src') || ''}")`; if (b.style.backgroundImage !== u) b.style.backgroundImage = u; }));
+const frost = k => $$(`.fold[data-go="${k}"]`).forEach(f => $$('.pane b', f).forEach((b, i) => { const u = `url("${$$('.sl img', f)[[0, 1, 2][i]]?.getAttribute('src') || ''}")`; if (b.style.backgroundImage !== u) b.style.backgroundImage = u; }));
 const heading = $$('.hello b').map(b => ({ b, text: '' }));
 /* puts everything the dashboard can change on the page; runs again on every keystroke in its preview */
 function paint(d) {
@@ -626,7 +661,8 @@ function paint(d) {
   ['edit', 'motion'].forEach(k => { const v = say('word.' + k), b = $(`.word[data-w=${k}]`); if (W[k].map(x => x.textContent).join('') === v) return; W[k] = (ar(v) ? [v] : [...v]).map(x => el('b', '', x)); b.replaceChildren(...W[k]); });
   if (!W.edit.length) W.edit = [$('.word[data-w=edit]').appendChild(el('b'))]; if (!W.motion.length) W.motion = [$('.word[data-w=motion]').appendChild(el('b'))];
   Object.entries(d.sections).forEach(([k, s]) => $$(`.fold[data-go="${k}"] .fl`).forEach(e => e.textContent = s.label)); $$('.fold[data-go=best] .fl').forEach(e => e.textContent = say('win.best')); $('.desk').classList.toggle('two', !picks().length);
-  [...Object.keys(d.sections), 'best'].forEach(k => { const ids = (d.folders?.[k] || (k === 'best' ? picks().map(p => p.id) : [])).filter(id => d.projects.some(p => p.id === id)); $$(`.fold[data-go="${k}"] .fi img`).forEach((im, i) => { const p = d.projects.find(p => p.id === ids[i]); if (!p) return; const u = p.thumb || `https://i.ytimg.com/vi/${encodeURIComponent(p.youtube)}/mqdefault.jpg`; if (im.getAttribute('src') !== u) im.src = u; }); frost(k); });
+  [...Object.keys(d.sections), 'best'].forEach(k => { const all = k === 'best' ? picks() : pub().filter(p => p.section === k), side = (d.folders?.[k] || []).map(id => pub().find(p => p.id === id)).filter(Boolean), put = [side[0] || all[1], all[0], side[1] || all[2]]; $$(`.fold[data-go="${k}"] .fi img`).forEach((im, i) => { const p = put[i] || all[0]; if (!p) return; const u = p.thumb || `https://i.ytimg.com/vi/${encodeURIComponent(p.youtube)}/mqdefault.jpg`; if (im.getAttribute('src') !== u) im.src = u; }); frost(k); });
+  fitNames(); if (prepped) dispatchEvent(new Event('pages'));
   opening(d.opening);
   ['skills', 'about'].forEach(k => { const off = (d.hide || []).includes(k); $('#' + k).hidden = off; $(`.nav nav a[href="#${k}"]`).hidden = off; });
   $('#abt').textContent = d.about.title; $('#abp').textContent = d.about.text; $$('#abt,#abp').forEach(e => ar(e.textContent) ? e.dir = 'rtl' : e.removeAttribute('dir'));
@@ -640,10 +676,10 @@ function paint(d) {
 }
 setTimeout(() => document.documentElement.classList.add('ready'), 1500);
 /* the videos are built after the opening animation, or as soon as the visitor scrolls, so nothing competes with it */
-let prepped = false; const prep = () => { if (prepped || !D) return; prepped = true; filters(); grid(); if (!calm.matches) lamp ||= makeGenie(); };
+let prepped = false; const prep = () => { if (prepped || !D) return; prepped = true; filters(); grid(); if (!calm.matches) lamp ||= makeGenie(); dispatchEvent(new Event('pages')); };
 addEventListener('scroll', () => { if (scrollY > innerHeight * .3) prep(); }, { passive: true });
 const ORD = window.Order({ $, $$, el, say, clamp, open, shot, genie, cursor: cur, data: () => D, cat: catName, calm: () => calm.matches });
-fetch(`data/site.json?v=${Math.floor(Date.now() / 6e4)}`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => { paint(d); $('#work').dispatchEvent(new Event('gridready')); ORD.arrive(); if (scrollY > innerHeight * .3 || calm.matches) prep(); else setTimeout(prep, 14000); document.fonts && document.fonts.ready.then(() => { size(); draw(); }); })
+fetch(`data/site.json?v=${Math.floor(Date.now() / 6e4)}`).then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => { paint(d); $('#work').dispatchEvent(new Event('gridready')); ORD.arrive(); if (scrollY > innerHeight * .3 || calm.matches) prep(); else setTimeout(prep, 14000); document.fonts && document.fonts.ready.then(() => { size(); draw(); fitNames(); }); })
   .catch(() => { opened(); document.documentElement.classList.add('ready'); const m = $('#msg'); m.hidden = false; m.textContent = 'The projects could not load. Refresh the page to try again.'; });
 window.SITE = { paint: d => { paint(d); const k = $('#chips'); delete k.dataset.k; $('#tabs').replaceChildren(); filters(); }, at: t => { held = true; setPlay(false); T = t; tick(); }, show: id => { const e = $('#' + id); if (!e || e.hidden) return; document.documentElement.style.scrollBehavior = 'auto'; e.scrollIntoView(); held = true; if (id === 'home') { setPlay(false); T = LEN; tick(); } } };
 
