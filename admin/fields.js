@@ -430,11 +430,15 @@ window.FIELDS = [
    ],
    [
     "or.add",
-    "Button that adds a video"
+    "Button that picks a video"
+   ],
+   [
+    "or.adds",
+    "The same button on a phone, one short word"
    ],
    [
     "or.added",
-    "The same button once added"
+    "The same button once picked"
    ],
    [
     "or.one",

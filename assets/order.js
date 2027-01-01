@@ -24,14 +24,19 @@ function acts(p, wide) {
   const a = el('div', wide ? 'pacts' : 'acts'), c = el('button', 'act'), k = el('button', 'act pick'); c.type = k.type = 'button'; c.append(icon('copy')); k.dataset.id = p.id; if (wide) c.append(el('span', '', say('or.copy'))); else { c.setAttribute('aria-label', `${say('or.copy')}: ${p.title}`); c.title = say('or.copy'); }
   c.addEventListener('click', () => copy(p)); k.addEventListener('click', () => toggle(p, k)); a.append(c, k); mark(k, wide); return a;
 }
-function mark(k, wide = k.parentNode?.classList.contains('pacts')) { const on = has(k.dataset.id), l = say(on ? 'or.added' : 'or.add'); k.setAttribute('aria-pressed', on); k.replaceChildren(icon(on ? 'done' : 'add')); if (wide) k.append(el('span', '', l)); else { k.setAttribute('aria-label', l); k.title = l; } }
+function mark(k, wide = k.parentNode?.classList.contains('pacts')) { const on = has(k.dataset.id), l = say(on ? 'or.added' : 'or.add'); k.setAttribute('aria-pressed', on); k.replaceChildren(icon(on ? 'done' : 'add')); if (wide) k.append(el('span', '', l)); else { k.append(el('span', 'lg', l), el('span', 'sm', on ? l : say('or.adds'))); k.setAttribute('aria-label', l); } }
 function toggle(p, k) {
   if (has(p.id)) picks = picks.filter(x => !same(x.id, p.id)); else { if (picks.length >= MAX) return toast(`You can choose up to ${MAX} videos.`); picks.push({ id: p.id, note: '' }); }
   keep(); sync(); const card = k.closest('.cell')?.querySelector('.card'); if (has(p.id) && card && !kit.calm()) kit.genie({ bmp: kit.shot(card), back: true, up: true, from: () => { const r = tray.getBoundingClientRect(); return { x: r.left + 46, y: r.top + r.height * .5, w: 40 }; }, to: () => card.getBoundingClientRect(), ms: 640, done: () => { tray.animate([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); } });
 }
 /* the buttons are part of the picture that flies, so they never pop in after it lands */
 const paths = Object.fromEntries(Object.entries(ICON).map(([k, d]) => [k, new Path2D(d)]));
-const ink = (c, a, ox, oy) => $$('.act', a).forEach((b, i) => { const r = b.getBoundingClientRect(), on = b.getAttribute('aria-pressed') === 'true', s = r.width * .54 / 24; c.beginPath(); c.arc(r.left - ox + r.width / 2, r.top - oy + r.height / 2, r.width / 2, 0, 7); c.fillStyle = on ? '#FEE08D' : 'rgba(9,38,46,.62)'; c.fill(); c.save(); c.translate(r.left - ox + r.width * .23, r.top - oy + r.height * .23); c.scale(s, s); c.lineWidth = 2; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = on ? '#0F343D' : '#FFF7E0'; c.stroke(paths[i ? (on ? 'done' : 'add') : 'copy']); c.restore(); });
+const ink = (c, a, ox, oy) => $$('.act', a).forEach((b, i) => {
+  const r = b.getBoundingClientRect(), on = b.getAttribute('aria-pressed') === 'true', v = $('svg', b).getBoundingClientRect(), s = v.width / 24, x = r.left - ox, y = r.top - oy, t = [...$$('span', b)].find(e => e.offsetWidth);
+  c.beginPath(); c.roundRect(x, y, r.width, r.height, r.height / 2); c.fillStyle = on ? '#FEE08D' : i ? 'rgba(9,38,46,.74)' : 'rgba(9,38,46,.62)'; c.fill(); c.save(); c.translate(v.left - ox, v.top - oy); c.scale(s, s); c.lineWidth = 2; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = on ? '#0F343D' : '#FFF7E0'; c.stroke(paths[i ? (on ? 'done' : 'add') : 'copy']); c.restore();
+  if (t) { const f = getComputedStyle(t), q = t.getBoundingClientRect(); c.save(); c.font = `${f.fontWeight} ${f.fontSize} ${f.fontFamily}`; c.textBaseline = 'middle'; c.textAlign = 'left'; c.direction = 'ltr'; c.fillStyle = on ? '#0F343D' : '#FFF7E0'; c.fillText(t.textContent, q.left - ox, q.top - oy + q.height / 2 + .5); c.restore(); }
+  if (i && on) { const k = a.parentNode.querySelector('.card'), w = k.offsetWidth, h = k.offsetHeight, R = parseFloat(getComputedStyle(k).borderRadius) || 28; c.beginPath(); c.roundRect(2, 2, w - 4, h - 4, R - 2); c.lineWidth = 4; c.strokeStyle = '#FEE08D'; c.stroke(); }
+});
 
 /* ---------- the tray that holds the chosen videos ---------- */
 const tray = el('div', 'tray'); tray.id = 'tray'; tray.hidden = true; document.body.append(tray);
