@@ -524,7 +524,14 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   addEventListener('popstate', () => { pushed = false; if (state === 'busy') backed = true; else leave(); });
   $$('.dots,.leave', win).forEach(b => b.addEventListener('click', ask)); os.addEventListener('click', e => { if (e.target === os) ask(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && state === 'in' && !$('#player').open && !$('#order').open) ask(); });
-  os.addEventListener('wheel', e => { if (!body.contains(e.target)) e.preventDefault(); }, { passive: false });
+  /* From the click on, the page behind is locked. A wheel that was already turning keeps belonging to the page for the browser, so its movement is handed to the videos here the moment they are on the screen; nobody has to stop and start again */
+  let lastWheel = 0, carry = false, goal = 0, glide = 0; const slideTo = () => { const d = goal - body.scrollTop; if (Math.abs(d) < 1 || !win.classList.contains('up')) { glide = 0; return; } const was = body.scrollTop; body.scrollTop += Math.abs(d) < 4 ? Math.sign(d) * Math.ceil(Math.abs(d) / 2) : d * .2; glide = body.scrollTop === was ? 0 : requestAnimationFrame(slideTo); };
+  addEventListener('wheel', e => {
+    if (state === 'out' || e.ctrlKey || $('dialog[open]')) return; const now = e.timeStamp, fresh = now - lastWheel > 260, up = win.classList.contains('up'), inside = body.contains(e.target); lastWheel = now; if (!up) carry = true; else if (fresh) carry = false;
+    if (up && inside && !carry) { cancelAnimationFrame(glide); glide = 0; return; } if (e.cancelable) e.preventDefault(); if (!up) return;
+    if (!glide) goal = body.scrollTop; goal = clamp(goal + e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? body.clientHeight : 1), 0, body.scrollHeight - body.clientHeight); if (!glide) glide = requestAnimationFrame(slideTo);
+  }, { passive: false, capture: true });
+  addEventListener('keydown', e => { if (state === 'busy' && [' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) e.preventDefault(); });
   addEventListener('resize', () => { if (state !== 'out') seat(); if (state === 'in') { cam = aim(); hold3(1); } });
   $$('[data-go]', ui).forEach(b => b.addEventListener('click', () => b.dataset.go === 'about' ? $('#about').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) : enter(b)));
 

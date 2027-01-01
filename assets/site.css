@@ -215,7 +215,7 @@ main{overflow-x:clip}
 /* full screen: the same desktop, then a window with the videos */
 .os{position:fixed;inset:0;z-index:60;visibility:hidden;overflow:hidden}.os.on{visibility:visible}
 .desk{left:50%;top:var(--up,calc(var(--W)*-.09));right:auto;bottom:auto;margin-left:calc(var(--W)/-2);pointer-events:none;overflow:visible;background:none;transform-origin:0 0;will-change:transform;backface-visibility:hidden}.desk .wall{border-radius:calc(var(--u)*1.2)}.desk .mbar{border-radius:calc(var(--u)*1.2) calc(var(--u)*1.2) 0 0}.desk :is(.mbar,.dock,.hello){will-change:opacity;transition:opacity .35s}.desk.busy :is(.mbar,.dock,.hello){opacity:0;translate:none}.desk.busy .dock{translate:-50% 0}.desk :is(.fold,.fi,.fi img,.fl),.desk .fi:after{will-change:transform}.hush .fi img{animation-play-state:paused!important}.lapscene,.lid{will-change:transform}.osd .hello b i{transform:none;transition:none}.osd .hello em{opacity:.75}.quick *,.quick :before,.quick :after{transition:none!important}.osd .ui{--u:1vw}
-.inos .nav{opacity:0;pointer-events:none}.nav{transition:opacity .25s}
+html{scrollbar-gutter:stable}html.inos{overflow:hidden}.os{touch-action:none}.inos .nav{opacity:0;pointer-events:none}.nav{transition:opacity .25s}
 .win{position:absolute;inset:clamp(14px,3.200vh,34px) max(12px,3.500vw);display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(#174b57,#0f3843);visibility:hidden;opacity:0}.win:after{content:"";position:absolute;inset:0;z-index:5;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,247,224,.2);pointer-events:none}.winsh{position:absolute;inset:clamp(14px,3.200vh,34px) max(12px,3.500vw);border-radius:24px;box-shadow:0 40px 110px rgba(2,14,18,.6);opacity:0;will-change:opacity;pointer-events:none;transition:opacity .25s}.winsh:has(+ .up){opacity:1;transition:opacity .6s}
 .win.pre{visibility:visible;opacity:.002}.win.up{visibility:visible;opacity:1}
 .win .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,247,224,.28)}
@@ -312,7 +312,7 @@ dialog.bye::backdrop{opacity:0;transition:opacity .22s}dialog.bye>*{opacity:0;tr
 .pvn{position:absolute;left:14px;right:14px;bottom:14px;padding:14px 18px;border-radius:20px;font-size:15px;line-height:1.45;font-weight:500;background-color:rgba(12,43,51,.72);animation:pop .8s var(--out)}
 .poster{width:100%;height:100%;object-fit:cover;display:block}
 .vid{position:relative;aspect-ratio:var(--r);max-height:calc(100dvh - 190px);margin:auto;border-radius:22px;overflow:hidden;background:#061a1f}
-.vid iframe{display:block;width:100%;height:100%;border:0}
+.vid iframe{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;border:0}
 .pinfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:14px 12px 6px;font-size:14.5px;line-height:1.45}
 .pinfo h3{font-size:18px;font-weight:600}
 .pinfo a{color:var(--yel);font-weight:500;padding:10px 0}
