@@ -6,7 +6,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t)
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(any-hover: hover) and (any-pointer: fine)').matches; /* a laptop with a touch screen still has a mouse */
 /* the website's words: these are the originals, data/site.json holds what the dashboard saved */
-const WORDS = {"word.edit": "EDIT", "word.motion": "MOTION", "pan.typed": "Melt the pieces into one solid logo. Surround it with a world of light.", "cut.0": "Grab the razor: cut on both sides of a boring clip.", "cut.1": "Good cut. Now the other side.", "cut.2": "Gone. Now press Join to close the gap.", "cut.3": "Smooth. One more boring clip to go.", "cut.4": "That is an edit: only the good parts stay.", "cut.join": "Join", "cut.again": "Cut it again", "ai.s0": "Story", "ai.s1": "Cutting silence", "ai.s2": "Captions", "ai.s3": "Masking", "ai.s4": "Extra shots", "ai.s5": "Final touches", "ai.saved": "Time saved", "lap.h": "What do you want to watch?", "win.back": "Back to website", "win.backs": "Back", "win.best": "Director's Cut", "win.allc": "All", "win.one": "video", "win.many": "videos", "win.more": "Show more", "ab.years": "{n}+ years", "ab.near": "Nearly {n} years", "ab.yt": "of video editing and motion design", "ab.count": "{n} projects", "ab.ct": "you can watch on this page", "or.copy": "Copy link", "or.copied": "Link copied", "or.add": "Add to references", "or.added": "Added", "or.one": "1 reference", "or.many": "{n} references", "or.send": "Send to Mohamed", "or.h": "Your references", "or.p": "Tell me what you like in each one, and I will get them as a PDF.", "or.note": "What do you like here? (optional)", "or.name": "Your name", "or.type": "What do you need?", "or.both": "Both", "or.when": "When do you need it? (optional)", "or.msg": "Anything else? (optional)", "or.make": "Make my PDF", "or.ready": "Your PDF is ready", "or.hint": "Choose how to send it. The message opens ready, with the PDF link inside.", "or.wa": "Send on WhatsApp", "or.em": "Send by email", "or.share": "Share the PDF file", "or.dl": "Download the PDF", "or.back": "Edit my references", "or.hi": "Hi Mohamed, I picked these references from your website:", "pdf.t": "References", "pdf.open": "Open this order on the website", "or.clear": "Clear all", "or.cleared": "All cleared", "or.undo": "Undo"}, say = (k, n) => String(WORDS[k] ?? '').replace('{n}', n);
+const WORDS = {"mn.close": "Close", "mn.move": "Move folders", "mn.reset": "Put them back", "mn.icons": "Folders", "mn.list": "List", "mn.done": "Done", "mn.hint": "Drag the folders where you like", "mn.open": "Press the laptop to open it", "word.edit": "EDIT", "word.motion": "MOTION", "pan.typed": "Melt the pieces into one solid logo. Surround it with a world of light.", "cut.0": "Grab the razor: cut on both sides of a boring clip.", "cut.1": "Good cut. Now the other side.", "cut.2": "Gone. Now press Join to close the gap.", "cut.3": "Smooth. One more boring clip to go.", "cut.4": "That is an edit: only the good parts stay.", "cut.join": "Join", "cut.again": "Cut it again", "ai.s0": "Story", "ai.s1": "Cutting silence", "ai.s2": "Captions", "ai.s3": "Masking", "ai.s4": "Extra shots", "ai.s5": "Final touches", "ai.saved": "Time saved", "lap.h": "What do you want to watch?", "win.back": "Back to website", "win.backs": "Back", "win.best": "Director's Cut", "win.allc": "All", "win.one": "video", "win.many": "videos", "win.more": "Show more", "ab.years": "{n}+ years", "ab.near": "Nearly {n} years", "ab.yt": "of video editing and motion design", "ab.count": "{n} projects", "ab.ct": "you can watch on this page", "or.copy": "Copy link", "or.copied": "Link copied", "or.add": "Add to references", "or.added": "Added", "or.one": "1 reference", "or.many": "{n} references", "or.send": "Send to Mohamed", "or.h": "Your references", "or.p": "Tell me what you like in each one, and I will get them as a PDF.", "or.note": "What do you like here? (optional)", "or.name": "Your name", "or.type": "What do you need?", "or.both": "Both", "or.when": "When do you need it? (optional)", "or.msg": "Anything else? (optional)", "or.make": "Make my PDF", "or.ready": "Your PDF is ready", "or.hint": "Choose how to send it. The message opens ready, with the PDF link inside.", "or.wa": "Send on WhatsApp", "or.em": "Send by email", "or.share": "Share the PDF file", "or.dl": "Download the PDF", "or.back": "Edit my references", "or.hi": "Hi Mohamed, I picked these references from your website:", "pdf.t": "References", "pdf.open": "Open this order on the website", "or.clear": "Clear all", "or.cleared": "All cleared", "or.undo": "Undo"}, say = (k, n) => String(WORDS[k] ?? '').replace('{n}', n);
 /* After Effects style easing: outgoing and incoming influence, zero speed at both keys */
 const bez = (x1, y1, x2, y2) => p => {
   if (p <= 0) return 0; if (p >= 1) return 1;
@@ -365,14 +365,14 @@ function add(n) {
    The graphics card bends one sheet per picture; pictures it is not allowed to read are drawn in strips instead */
 const DPR = () => Math.min(devicePixelRatio || 1, small() ? 1.75 : 2);
 const makeGenie = () => {
-  const cv = $('#genie'), jobs = new Set(), LEAD = bez(.5, 0, .2, 1), TAIL = bez(.55, 0, .12, 1), ss = v => v * v * (3 - 2 * v), gl = calm.matches ? null : cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); let id = 0, k = 1, VW = 0, VH = 0, on = !!gl, u, aniso, me_n = 0, cf = null, c = null;
+  const cv = $('#genie'), jobs = new Set(), LEAD = bez(.5, 0, .2, 1), TAIL = bez(.55, 0, .12, 1), ss = v => v * v * (3 - 2 * v), gl = calm.matches ? null : cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); let id = 0, k = 1, VW = 0, VH = 0, on = !!gl, u, aniso, me_n = 0, cf = null, c = null;
   const ROWS = 72;
   if (gl) {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); return o; }, p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, `in vec2 p; uniform vec4 S; uniform vec4 G; uniform vec2 T; uniform vec2 V; out vec2 uv; void main(){ float y = mix(G.x, G.y, p.y), q = clamp((y - G.z) / (G.w - G.z), 0., 1.); q = q * q * (3. - 2. * q); float l = mix(S.x - S.z * .5, T.x, q), r = mix(S.x + S.z * .5, T.y, q); uv = p; gl_Position = vec4(mix(l, r, p.x) / V.x * 2. - 1., 1. - y / V.y * 2., 0., 1.); }`));
     gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `in vec2 uv; uniform sampler2D I; uniform float A, D; uniform vec4 P, R; out vec4 o;
       /* P: width, height, corner, glass left (0 to 1) of a page that grows out of its folder; R: width of its yellow rim */
-      void main(){ if (P.x < .5) { o = texture(I, uv) * A; return; } vec2 q = (uv - .5) * P.xy, e = abs(q) - P.xy * .5 + P.z; float s = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - P.z, g = P.w, edge = clamp(.5 - s * D, 0., 1.);
+      void main(){ if (P.x < .5) { vec2 m = min(uv, 1. - uv) / max(fwidth(uv), vec2(1e-5)) + .5; o = texture(I, uv) * A * clamp(min(m.x, m.y), 0., 1.); return; } vec2 q = (uv - .5) * P.xy, e = abs(q) - P.xy * .5 + P.z; float s = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - P.z, g = P.w, edge = clamp(.5 - s * D, 0., 1.);
         vec4 t = texture(I, uv); vec3 yel = vec3(.996, .871, .518), c = mix(yel * .5, t.rgb, 1.) + yel * .6 * (1. - t.a) * g; float a = mix(t.a, 1., g); c = mix(c, yel, .24 * g * a);
         float w = dot(uv, vec2(.62, .38)) * 1.; c = mix(c, vec3(a), g * (w < .27 ? mix(.42, .08, w / .27) : .08 * max(0., 1. - (w - .27) / .14))); float rim = clamp((s + R.x) * D + .5, 0., 1.) * .92 * min(1., g * 1.6); c = mix(c, vec3(.996, .894, .62), rim); a = mix(a, 1., rim); o = vec4(c, a) * edge * A; }`)); gl.linkProgram(p); on = gl.getProgramParameter(p, gl.LINK_STATUS);
     if (on) {
@@ -415,7 +415,7 @@ const makeGenie = () => {
     if (jobs.size) id = requestAnimationFrame(run); else { cv.style.display = 'none'; if (cf) cf.style.display = 'none'; }
   };
   const go = j => { if (!j.tex) go.ready(j); jobs.add(j); cv.style.display = ''; if (cf) cf.style.display = ''; if (!id) id = requestAnimationFrame(run); };
-  go.ready = j => { load(j); return j; }; return go;
+  go.ready = j => { load(j); return j; }; go.free = j => { if (!jobs.has(j)) drop(j); }; return go;
 };
 let lamp = null; const genie = j => (lamp ||= makeGenie())(j); genie.ready = j => (lamp ||= makeGenie()).ready(j);
 let PK = 9; /* lets the small pages in the folders be drawn small */
@@ -444,18 +444,29 @@ const mouth = (e, w = .5, y = .55) => () => { const r = e.getBoundingClientRect(
 const slot = e => { const f = $('.fi', e); if (!f) return mouth(e, .45); return () => { const r = f.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .3, w: r.width * .84 }; }; };
 const inView = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
 const land = b => b.classList.remove('wait', 'off');
+const flight = b => {
+  const near = () => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 90, w: r.width * .16 }; }, e = burst, tab = performance.now() < burstEnd && inView(e), out = mouth(e || b, .7, .94);
+  return { bmp: shot(b), from: tab ? out : near, to: () => b.getBoundingClientRect(), clip: () => $('#wbody').getBoundingClientRect(), ms: tab ? 860 : 720, live: () => b.isConnected && !b.cut, done: () => land(b) };
+};
+/* Everything heavy about the videos that are about to come out (reading the picture, drawing the cover, handing it to the graphics card) is done here, while nothing moves. After that a flight is only a few numbers per frame */
+let primed = [], primes = 0;
+async function prime(cards) {
+  const me = ++primes; primed.forEach(b => { if (b.job) { lamp?.free(b.job); b.job = null; } }); primed = cards; burst = $('#tabs [aria-pressed=true]'); burstEnd = performance.now() + 4000;
+  await Promise.race([Promise.all(cards.map(b => { const im = $('img', b); if (!im) return 0; im.loading = 'eager'; return im.decode().catch(() => 0); })), new Promise(r => setTimeout(r, 450))]);
+  for (const b of cards) { if (me !== primes || !b.isConnected) return; const im = $('img', b); if (im && !(im.complete && im.naturalWidth)) continue; b.job = genie.ready(flight(b)); await new Promise(r => requestAnimationFrame(r)); }
+}
+const rows = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.top - q.top > 40 ? 1 : q.top - p.top > 40 ? -1 : p.left - q.left; }, GAP = 85;
 function openUp(b) {
   if (!b.classList.contains('wait') || b.busy || !ready || !$('.win').matches('.up,.pre')) return; b.busy = true; b.classList.remove('off'); const im = $('img', b); if (im) im.loading = 'eager';
-  const go = () => {
-    if (!b.isConnected) return; const near = () => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 90, w: r.width * .16 }; }, tab = performance.now() < burstEnd && inView(burst);
-    genie({ bmp: shot(b), from: tab ? mouth(burst, .7, .94) : near, to: () => b.getBoundingClientRect(), clip: () => $('#wbody').getBoundingClientRect(), ms: tab ? 860 : 720, live: () => b.isConnected && !b.cut, done: () => land(b) });
-  };
+  const go = () => { if (!b.isConnected) return; const j = b.job || flight(b); b.job = null; genie(j); };
   if (!im || (im.complete && im.naturalWidth)) go(); else { let ok = 0; const once = () => { if (!ok) { ok = 1; go(); } }; im.addEventListener('load', once, { once: true }); setTimeout(once, 900); }
 }
 /* only what is on the screen when a word is pressed comes out of it. Everything further down is already in its place, with its picture loaded, so scrolling never meets an empty spot */
-const eager = () => $$('#grid img').forEach(i => i.loading = 'eager');
-function seatCards() { if (!ready) return; const v = $('#wbody').getBoundingClientRect(), live = performance.now() < burstEnd; hold.forEach(b => { const r = b.getBoundingClientRect(); live && r.top < v.bottom && r.bottom > v.top ? cio.observe(b) : land(b); }); hold.clear(); setTimeout(eager, 1000); }
-const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => { cio.unobserve(e.target); setTimeout(() => openUp(e.target), i * 95); }), { rootMargin: '0px 0px -5% 0px' });
+const eager = () => { const w = window.requestIdleCallback || (f => setTimeout(f, 50)), q = $$('#grid img').filter(i => i.loading !== 'eager'), next = () => { q.splice(0, 2).forEach(i => i.loading = 'eager'); if (q.length) w(next); }; w(next); };
+async function seatCards() {
+  if (!ready) return; const v = $('#wbody').getBoundingClientRect(), live = performance.now() < burstEnd, go = []; hold.forEach(b => { const r = b.getBoundingClientRect(); live && r.top < v.bottom && r.bottom > v.top ? go.push(b) : land(b); }); hold.clear(); if (!go.length) return eager(); const e = burst; go.sort(rows);
+  await prime(go); if (!e) go.forEach(b => { if (b.job) b.job.from = () => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 90, w: r.width * .16 }; }; }); go.forEach((b, i) => setTimeout(() => openUp(b), i * GAP)); setTimeout(eager, go.length * GAP + 1000);
+}
 
 /* the laptop is the way into the work: it turns around once, asks the visitor to pick a folder, then the camera goes through its screen */
 {
@@ -464,26 +475,28 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   let turning = false, started = false, usable = false, vis = false, id = 0, last = 0, clock = 0, hx = 0, hy = 0, tx = 0, ty = 0, state = 'out', cam = null, from = null, pushed = false;
   const tell = () => $$('.clock').forEach(e => e.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })); tell(); setInterval(tell, 20000);
   /* The desktop is its own flat sheet, not a part of the 3D laptop: the same turns are written on it, so it lies exactly on the screen and the browser never has to rebuild it while the laptop moves */
-  let LW = 1, LH = 1, LB = 0, K = 1; const rad = flat => ({ y: Math.sin(clock * 1.2) * 4 * (1 - flat), rx: -hy * 2.5 * (1 - flat) + 7 * flat, ry: hx * 6 * (1 - flat), lid: -13 + 17 * flat, sx: -11, sy: 0, z: 1 });
+  let LW = 1, LH = 1, LB = 0, K = 1, shut = 0; /* 1: the lid is down */ const rad = flat => ({ y: Math.sin(clock * 1.2) * 4 * (1 - flat) - LH * .2 * shut, rx: -hy * 2.5 * (1 - flat) + 7 * flat, ry: hx * 6 * (1 - flat), lid: lerp(-13 + 17 * flat, -90, shut), sx: -11, sy: 0, z: 1 });
   const lapT = v => `translateY(${v.y}px) rotateX(${v.rx}deg) rotateY(${v.ry}deg)`, hinge = v => `rotateX(${v.lid}deg)`, spinT = v => `rotateX(${v.sx}deg) rotateY(${v.sy}deg)`;
   const deskT = v => { const x = LW / 2, b = LB; return `translate(${x}px,${LH / 2}px) scale(${v.z}) ${lapT(v)} translate(0px,${LH * .1}px) ${spinT(v)} translate(0px,${LH * .4}px) ${hinge(v)} translate3d(${b - x}px,${b - LH}px,${LW * .017 * .32 + .05}px) scale(${K})`; };
   const wear = v => { lap.style.transform = lapT(v); ui.style.transform = deskT(v); }, pose = (flat = 0) => wear(rad(flat));
-  const run = n => { id = 0; if (!vis || state !== 'out' || !fine || turning || !started) { last = 0; if (state === 'out' && started && !turning) pose(); return; } clock += last ? Math.min(.05, (n - last) / 1000) : 0; last = n; hx = lerp(hx, tx, .07); hy = lerp(hy, ty, .07); pose(); id = requestAnimationFrame(run); };
+  const run = n => { id = 0; if (ui.classList.contains('moving')) { last = 0; id = requestAnimationFrame(run); return; } if (!vis || state !== 'out' || !fine || turning || !started) { last = 0; if (state === 'out' && started && !turning) pose(); return; } clock += last ? Math.min(.05, (n - last) / 1000) : 0; last = n; hx = lerp(hx, tx, .07); hy = lerp(hy, ty, .07); pose(); id = requestAnimationFrame(run); };
   const wake = () => { if (vis && !id && !calm.matches) id = requestAnimationFrame(run); };
   function play() {
     started = true; const T = 1500, N = 120, S1 = bez(.55, 0, .12, 1), S2 = bez(.32, 0, 0, 1), F = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, a = S1(clamp(t * T / 1350)); return { ...rad(0), y: 0, rx: 0, ry: 0, sx: lerp(-7, -11, a), sy: lerp(-168, 0, a), z: lerp(.86, 1, S2(t)) }; }); turning = true; clock = hx = hy = 0;
     const go = [spin.animate(F.map(v => ({ transform: spinT(v) })), T), lap.animate(F.map(v => ({ transform: lapT(v), scale: v.z })), T), ui.animate(F.map(v => ({ transform: deskT(v), opacity: v.sy < -84 ? 0 : 1 })), T)]; ui.style.opacity = 1; spin.style.transform = B; lap.style.scale = 1; pose(); Promise.all(go.map(a => a.finished)).then(() => { turning = false; wake(); });
-    folds.forEach((f, i) => f.animate([{ scale: 0, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1, opacity: 1 }], { duration: 520, delay: 760 + i * 90, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' }));
+    arrive(700);
     $('.dock', ui).animate([{ transform: 'translateY(35%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 700, easing: 'cubic-bezier(.32,0,0,1)', fill: 'backwards' });
     setTimeout(() => { usable = true; ui.classList.add('ask'); }, 1250);
   }
-  const still = () => { started = usable = true; spin.style.transform = B; lap.style.scale = ui.style.opacity = 1; pose(); ui.classList.add('ask'); };
+  /* the folders come in slowly: the big one first, then its two branches */
+  const arrive = (d = 0) => { const o = { duration: 1400, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' }; folds.forEach(f => f.animate([{ opacity: 0, scale: .9, transform: `translateY(${f.offsetWidth * .16}px)` }, { opacity: 1, offset: .6 }, { opacity: 1, scale: 1, transform: 'none' }], { ...o, delay: d + { best: 0, video: 260, motion: 400 }[f.dataset.go] })); $('.tree', ui).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: d + 420, easing: 'ease-in-out', fill: 'backwards' }); setTimeout(() => ui.classList.add('set'), d + 1900); };
+  const still = () => { started = usable = true; spin.style.transform = B; lap.style.scale = ui.style.opacity = 1; pose(); ui.classList.add('ask', 'set'); };
 
   /* There is one desktop only. It is built at full-screen size and shrunk into the laptop; opening a folder just brings the camera up to it, so there is never a second picture to swap in */
   let BW = 1, BH = 1, OX = 0, OY = 0;
   const fitDesk = b => {
     const r = scr.clientWidth / scr.clientHeight, w = innerWidth + 2, h = innerHeight + 2; BW = Math.max(w, h * r); BH = BW / r; OX = (BW - innerWidth) / 2; OY = (BH - innerHeight) / 2;
-    if (BW > w * 1.4 && b?.classList.contains('fold')) OX = clamp((b.offsetLeft / ui.offsetWidth) * BW - w / 2, 1, BW - w);
+    if (BW > w * 1.4 && b?.classList.contains('fold')) { const f = $('.fi', b); OX = clamp(((b.offsetLeft - b.offsetWidth / 2 + f.offsetLeft + f.offsetWidth / 2) / ui.offsetWidth) * BW - w / 2, 1, BW - w); }
   };
   const build = () => {
     fitDesk(); const C = getComputedStyle(scr), sw = parseFloat(C.width) - 2 * scr.clientLeft, sh = parseFloat(C.height) - 2 * scr.clientTop, d = devicePixelRatio || 1; if (!sw) return; const W = Math.ceil(Math.max(sw, Math.min(BW * 1.004, sw * (d >= 2 ? 3.2 : 2), 4096 / d))), k = sw / W;
@@ -524,7 +537,7 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   const minis = async () => {
     const me = ++mini, ok = () => me === mini && state === 'out' && D; shape(); await calmly();
     for (const f of folds) {
-      const k = f.dataset.go; if (!ok()) return; if (k === 'best' && !picks().length) continue; os.classList.add('snap', 'still'); fill(k); await calmly(); if (!ok()) return; PK = clamp(f.offsetWidth * 1.15 * DPR() / win.offsetWidth, .25, 1); let e; try { e = winShot(); } finally { PK = 9; } const c = $('canvas', f); c.width = e.width; c.height = e.height; c.getContext('2d').drawImage(e, 0, 0); $('.pg', f).classList.add('on'); await calmly();
+      const k = f.dataset.go; if (!ok() || !win.offsetWidth || !win.offsetHeight) return; if (k === 'best' && !picks().length) continue; os.classList.add('snap', 'still'); fill(k); await calmly(); if (!ok()) return; PK = clamp(f.offsetWidth * 1.15 * DPR() / win.offsetWidth, .25, 1); let e; try { e = winShot(); } finally { PK = 9; } const c = $('canvas', f); c.width = e.width; c.height = e.height; c.getContext('2d').drawImage(e, 0, 0); $('.pg', f).classList.add('on'); await calmly();
     }
     if (ok()) os.classList.remove('snap', 'still');
   };
@@ -536,18 +549,20 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   const fill = k => { sec = k; cat = 'all'; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; const see = new Set(onScreen()); hold.forEach(c => { if (!see.has(c)) land(c); }); hold.clear(); see.forEach(c => { const i = $('img', c); if (i) i.loading = 'eager'; }); };
   const pictures = async n => { for (let i = 0; i < n && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40); };
   /* the page opens empty, then its videos pour out of the name of the folder, one after the other */
-  const pour = () => { ready = true; const all = $$('.card.wait', body); if (calm.matches) return all.forEach(land); burst = $('[aria-pressed=true]', bar); burstEnd = performance.now() + 1600; all.sort((a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.top - q.top > 40 ? 1 : q.top - p.top > 40 ? -1 : p.left - q.left; }).forEach((c, i) => setTimeout(() => openUp(c), i * 85)); };
-  const settle = () => $$('.card.wait', body).forEach(c => { c.cut = true; land(c); });
-  const show = () => { win.classList.remove('pre'); win.classList.add('up'); if (!ready) pour(); setTimeout(() => { hush(true); os.classList.remove('snap'); eager(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
+  const pour = () => { ready = true; const all = $$('.card.wait', body); if (calm.matches) { all.forEach(land); return; } burst = $('[aria-pressed=true]', bar); burstEnd = performance.now() + 1600; all.sort(rows).forEach((c, i) => setTimeout(() => openUp(c), i * GAP)); };
+  let resting = 0; const settle = () => $$('.card.wait', body).forEach(c => { c.cut = true; land(c); });
+  const show = () => { win.classList.remove('pre'); win.classList.add('up'); if (!ready) pour(); os.inert = false; setTimeout(() => { state = 'in'; if (backed) return leave(); rest(); }, 320); };
+  /* the page behind is switched off, and the other pictures are fetched, only once the last video has landed */
+  const rest = async () => { const me = ++resting; while ($('.card.wait', body)) { await wait(120); if (me !== resting || state !== 'in') return; } await wait(300); if (me !== resting || state !== 'in') return; os.classList.remove('snap'); hush(true); if (!os.contains(document.activeElement)) body.focus({ preventScroll: true }); eager(); };
   const rectW = () => win.getBoundingClientRect();
   async function enter(b) {
-    if (!usable || state !== 'out' || !D) return; prep(); state = 'busy'; backed = false; from = b; const k = b.dataset.go;
+    if (!usable || state !== 'out' || !D || ui.classList.contains('moving')) return; menu(); prep(); state = 'busy'; backed = false; from = b; const k = b.dataset.go;
     os.classList.add('snap', 'on', 'still'); seat(); ready = false; fill(k);
     document.documentElement.classList.add('inos'); try { history.pushState({ os: 1 }, ''); pushed = true; } catch { pushed = false; }
     if (calm.matches) { cam = aim(); hold3(1); return show(); }
     b.classList.add('open'); ui.classList.add('hush'); const t0 = performance.now();
     win.classList.add('pre'); cam = aim(); hold3(0); await wait(30); await pictures(10);
-    const sheet = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 900, off: () => b.classList.add('away'), near: pour, done: show })); await frame(); await frame(); const go = travel(0, 1, 1100); await wait(Math.max(160, 430 - (performance.now() - t0))); ui.classList.add('busy'); genie(sheet); await go;
+    const sheet = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 900, off: () => b.classList.add('away'), near: pour, done: show })); await prime(onScreen().sort(rows)); await frame(); const go = travel(0, 1, 1100); await wait(Math.max(160, 430 - (performance.now() - t0))); ui.classList.add('busy'); genie(sheet); await go;
   }
   /* from folder to folder: the window goes back into its folder, the camera glides across the desktop, and the next window comes out of its own folder. Everything heavy happens in the short moment when the picture of the old window covers the screen and nothing moves */
   const glideTo = (a, b, ms) => new Promise(ok => {
@@ -559,15 +574,68 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   async function move(a, b, k) {
     state = 'busy'; backed = false; settle(); ready = false; $$('#tabs button').forEach(t => t.setAttribute('aria-pressed', t.dataset.k === k)); $('#tabs').classList.add('go'); slide(); await wait(325);
     const away = genie.ready(leafOf(a, { bmp: winShot(), back: true, soft: 120, park: true, ms: 620, done: () => a.classList.remove('away', 'open') })); a.classList.add('open', 'away'); genie(away); await wait(150);
-    win.classList.remove('up'); win.classList.add('pre'); os.classList.add('snap', 'still'); fill(k); $('#tabs').classList.remove('go'); await pictures(6); const next = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 900, off: () => b.classList.add('away'), near: pour, done: show })); await frame(); away.park = false;
+    win.classList.remove('up'); win.classList.add('pre'); os.classList.add('snap', 'still'); fill(k); $('#tabs').classList.remove('go'); await pictures(6); const next = genie.ready(leafOf(b, { bmp: winShot(), soft: 110, ms: 900, off: () => b.classList.add('away'), near: pour, done: show })); await prime(onScreen().sort(rows)); await frame(); away.park = false;
     await wait(430); const go = glideTo(a, b, 700); await wait(200); b.classList.add('open'); await wait(250); genie(next); await go;
   }
   async function leave() {
-    if (state !== 'in') return; state = 'busy'; settle(); ready = false; const end = () => { os.classList.remove('on'); ui.classList.remove('hush', 'busy'); scene.style.transform = lid.style.transform = ''; pose(); document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open', 'away');  from && from.focus({ preventScroll: true }); wake(); };
+    if (state !== 'in') return; state = 'busy'; settle(); os.classList.remove('snap'); ready = false; const end = () => { os.classList.remove('on'); ui.classList.remove('hush', 'busy'); scene.style.transform = lid.style.transform = ''; pose(); document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open', 'away');  from && from.focus({ preventScroll: true }); wake(); };
     if (calm.matches) { win.classList.remove('up'); return end(); }
     const bmp = winShot(); cam = aim(); hold3(1); if (from) from.classList.add('open', 'away'); const sheet = genie.ready(from ? leafOf(from, { bmp, back: true, soft: 130, ms: 700, done: () => from.classList.remove('away', 'open') }) : { bmp, back: true, soft: 130, up: true, from: slot(ui), to: rectW, ms: 620, done: () => {} }); await frame(); genie(sheet); setTimeout(() => win.classList.remove('up'), 150);
     await wait(440); ui.classList.remove('busy'); await travel(1, 0, 1000); end();
   }
+  /* ---------- File, Edit and View ---------- */
+  const drop = $('.drop', ui), menus = $$('.mi', ui), done = $('.mdone', ui), em = $('.hello em', ui), tree = $('.tree', ui), wakeup = el('button', 'wakeup'); wakeup.type = 'button'; wakeup.hidden = true; scene.append(wakeup); folds.forEach(f => f.append(el('span', 'fc')));
+  let P = {}; const spot = () => 'my-desk' + (small() ? '-s' : ''), saved = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, save = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  function menu(b) {
+    const again = !b || b.getAttribute('aria-expanded') === 'true', was = menus.some(m => m.getAttribute('aria-expanded') === 'true'); menus.forEach(m => m.setAttribute('aria-expanded', m === b && !again)); if (again) { drop.classList.remove('in'); drop.inert = true; return; }
+    const list = ui.classList.contains('list'), item = (k, fn, on) => { const i = el('button', '', say('mn.' + k)); i.type = 'button'; i.setAttribute('role', on === undefined ? 'menuitem' : 'menuitemradio'); if (on !== undefined) i.setAttribute('aria-checked', on); i.addEventListener('click', () => { menu(); fn(); }); return i; };
+    drop.replaceChildren(...{ file: () => [item('close', () => lids(1))], edit: () => [item('move', () => moving(true)), ...(Object.keys(P).length ? [item('reset', home)] : [])], view: () => [item('icons', () => look(false), !list), item('list', () => look(true), list)] }[b.dataset.m]());
+    drop.inert = false; drop.style.left = b.offsetLeft + 'px'; if (!was) { drop.classList.remove('in'); void drop.offsetWidth; } drop.classList.add('in'); if (b.matches(':focus-visible')) $('button', drop).focus();
+  }
+  drop.inert = true; menus.forEach(b => { b.addEventListener('click', () => { if (usable && state === 'out') { if (ui.classList.contains('moving')) moving(false); menu(b); } }); b.addEventListener('pointerenter', () => { if (fine && drop.classList.contains('in') && b.getAttribute('aria-expanded') !== 'true') menu(b); }); });
+  addEventListener('pointerdown', e => { if (drop.classList.contains('in') && !e.target.closest('.drop,.mi')) menu(); });
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (drop.classList.contains('in')) { const b = menus.find(m => m.getAttribute('aria-expanded') === 'true'); menu(); b.focus(); } else if (ui.classList.contains('moving')) moving(false); });
+
+  /* where a folder stands, counted in the small units of the desktop from its middle */
+  const at = f => { const s = getComputedStyle(f), n = k => parseFloat(s.getPropertyValue(k)) || 0, k = n('--f'); return { bx: n('--bx'), by: n('--y'), x: n('--bx') + n('--dx'), y: n('--y') + n('--dy'), w: 18 * k, h: 13.5 * k }; };
+  const branches = () => {
+    $('.to', tree)?.remove(); const own = Object.keys(P).length > 0; tree.classList.toggle('own', own); if (!own) return; const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), add = (t, o) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); Object.entries(o).forEach(a => e.setAttribute(...a)); g.append(e); }; g.setAttribute('class', 'to');
+    const A = at(folds.find(f => f.dataset.go === 'best')), cy = A.y + A.h * .4;
+    folds.filter(f => f.dataset.go !== 'best').forEach(f => { const B = at(f), s = B.x < A.x ? -1 : 1, x0 = A.x + s * (A.w / 2 + .7), far = (B.x - x0) * s, top = B.y + 1.5; let d;
+      if (far > 3 && top - cy > 3) { const r = Math.min(6.5, far, top - cy); d = `M${x0} ${cy}H${B.x - s * r}Q${B.x} ${cy} ${B.x} ${cy + r}V${top}`; }
+      else if (far > B.w / 2 + 1) { const x1 = B.x - s * (B.w / 2 + .5), y1 = B.y + B.h * .45, m = (x0 + x1) / 2; d = `M${x0} ${cy}C${m} ${cy} ${m} ${y1} ${x1} ${y1}`; }
+      else if (B.y > A.y) { const x1 = B.x + s * (B.w / 2 + .5), y1 = B.y + B.h * .45, o = Math.max(x0 * s, x1 * s) + 5; d = `M${x0} ${cy}C${o * s} ${cy} ${o * s} ${y1} ${x1} ${y1}`; }
+      else return; add('path', { d }); add('circle', { cx: x0 + s * (far > 5 ? 2.6 : 0), cy, r: small() ? .7 : .55 }); });
+    tree.append(g);
+  };
+  const place = () => { P = saved(spot()) || {}; folds.forEach(f => { const p = P[f.dataset.go]; f.style.setProperty('--dx', p ? p[0] : 0); f.style.setProperty('--dy', p ? p[1] : 0); }); branches(); };
+  const put = (f, dx, dy) => { const a = at(f), x = clamp(a.bx + dx, -48 + a.w / 2, 48 - a.w / 2), y = clamp(a.by + dy, small() ? 18.8 : 16.6, (small() ? 37.5 : 45.5) - a.h); P[f.dataset.go] = [+(x - a.bx).toFixed(2), +(y - a.by).toFixed(2)]; f.style.setProperty('--dx', P[f.dataset.go][0]); f.style.setProperty('--dy', P[f.dataset.go][1]); branches(); };
+  const moving = on => { if (on && ui.classList.contains('list')) look(false); ui.classList.toggle('moving', on); done.hidden = !on; em.textContent = say(on ? 'mn.hint' : 'lap.p'); fitNames(); if (on) done.focus({ preventScroll: true }); else { save(spot(), P); wake(); } };
+  const home = () => { ui.classList.add('homing'); P = {}; save(spot(), P); folds.forEach(f => { f.style.setProperty('--dx', 0); f.style.setProperty('--dy', 0); }); branches(); if (!calm.matches) tree.animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 }], 1100); setTimeout(() => ui.classList.remove('homing'), 850); };
+  done.addEventListener('click', () => moving(false));
+  folds.forEach(f => {
+    f.addEventListener('pointerdown', e => {
+      if (!ui.classList.contains('moving') || e.button) return; e.preventDefault(); f.setPointerCapture(e.pointerId); f.classList.add('held'); const r = ui.getBoundingClientRect(), kx = ui.offsetWidth / parseFloat(getComputedStyle(ui).getPropertyValue('--u')) / r.width, ky = kx * (r.width / r.height) * (ui.offsetHeight / ui.offsetWidth), p = P[f.dataset.go] || [0, 0], x = e.clientX, y = e.clientY, c0 = $('.fi', f).getBoundingClientRect(); let q = 0, to = null;
+      const mv = e => { to = [p[0] + (e.clientX - x) * kx, p[1] + (e.clientY - y) * ky]; if (!q) q = requestAnimationFrame(() => { q = 0; put(f, ...to); const c = $('.fi', f).getBoundingClientRect(); put(f, to[0] + (e.clientX - x + c0.left - c.left) * kx, to[1] + (e.clientY - y + c0.top - c.top) * ky); }); }, up = () => { f.classList.remove('held'); f.removeEventListener('pointermove', mv); ['pointerup', 'pointercancel'].forEach(k => f.removeEventListener(k, up)); save(spot(), P); }; f.addEventListener('pointermove', mv); ['pointerup', 'pointercancel'].forEach(k => f.addEventListener(k, up));
+    });
+    f.addEventListener('keydown', e => { const d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key]; if (!d || !ui.classList.contains('moving')) return; e.preventDefault(); const p = P[f.dataset.go] || [0, 0]; put(f, p[0] + d[0], p[1] + d[1]); });
+  });
+  /* folders or a list: one look melts away before the other comes in */
+  const look = async list => {
+    if (ui.classList.contains('list') === list) return; save('my-view', list); const all = [...folds, tree], flip = () => { ui.classList.toggle('list', list); fitNames(); }; if (calm.matches) return flip(); usable = false;
+    await Promise.all(all.map(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished)); flip(); all.forEach(e => e.getAnimations().forEach(a => { if (a.effect.getTiming().fill === 'forwards') a.cancel(); }));
+    const order = ['best', 'video', 'motion'], g = folds[0].offsetHeight * .22; folds.forEach(f => f.animate([{ opacity: 0, transform: `translateY(${g}px)` }, { opacity: 1, transform: 'none' }], { duration: 720, delay: order.indexOf(f.dataset.go) * 90, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' })); tree.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 200, fill: 'backwards' }); usable = true;
+  };
+  /* File, Close: the screen folds down onto the keyboard. One press on the laptop lifts it again */
+  const lids = async to => {
+    if (!usable && to) return; usable = false; const ms = calm.matches ? 1 : to ? 1150 : 1250, a = shut, E = bez(.5, 0, .2, 1), set = () => { lid.style.transform = hinge(rad(0)); ui.style.opacity = clamp((.78 - shut) / .3); pose(); };
+    if (to) { ui.inert = true; wakeup.textContent = say('mn.open'); wakeup.setAttribute('aria-label', say('mn.open')); } else { wakeup.classList.remove('in'); ui.classList.remove('ask', 'set'); if (!calm.matches) arrive(520); }
+    await new Promise(ok => { let t0 = 0; const step = t => { if (!t0) t0 = t; const k = Math.min(1, (t - t0) / ms); shut = lerp(a, to, E(k)); set(); k < 1 ? requestAnimationFrame(step) : ok(); }; requestAnimationFrame(step); });
+    if (to) { wakeup.hidden = false; void wakeup.offsetWidth; wakeup.classList.add('in'); wakeup.focus({ preventScroll: true }); } else { shut = 0; lid.style.transform = ''; pose(); wakeup.hidden = true; ui.inert = false; ui.classList.add('ask'); if (calm.matches) ui.classList.add('set'); usable = true; menus[0].focus({ preventScroll: true }); wake(); }
+  };
+  wakeup.addEventListener('click', () => { if (shut === 1) lids(0); });
+  place(); ui.classList.toggle('list', !!saved('my-view')); { let s = small(); addEventListener('resize', () => { if (s !== small()) { s = small(); place(); } }); }
+
   const ask = () => { if (state !== 'in') return; if (pushed) { pushed = false; history.back(); setTimeout(leave, 160); } else leave(); };
   let backed = false; /* back was pressed while the window was still opening */
   addEventListener('popstate', () => { pushed = false; if (state === 'busy') backed = true; else leave(); });
@@ -664,6 +732,7 @@ function paint(d) {
   if (!W.edit.length) W.edit = [$('.word[data-w=edit]').appendChild(el('b'))]; if (!W.motion.length) W.motion = [$('.word[data-w=motion]').appendChild(el('b'))];
   Object.entries(d.sections).forEach(([k, s]) => $$(`.fold[data-go="${k}"] .fl`).forEach(e => e.textContent = s.label)); $$('.fold[data-go=best] .fl').forEach(e => e.textContent = say('win.best')); $('.desk').classList.toggle('two', !picks().length);
   [...Object.keys(d.sections), 'best'].forEach(k => { const all = k === 'best' ? picks() : pub().filter(p => p.section === k), side = (d.folders?.[k] || []).map(id => pub().find(p => p.id === id)).filter(Boolean), put = [side[0] || all[1], all[0], side[1] || all[2]]; $$(`.fold[data-go="${k}"] .fi img`).forEach((im, i) => { const p = put[i] || all[0]; if (!p) return; const u = p.thumb || `https://i.ytimg.com/vi/${encodeURIComponent(p.youtube)}/mqdefault.jpg`; if (im.getAttribute('src') !== u) im.src = u; }); frost(k); });
+  $$('.fold').forEach(f => { const k = f.dataset.go, n = k === 'best' ? picks().length : pub().filter(p => p.section === k).length, c = $('.fc', f); if (c) c.textContent = `${n} ${say(n === 1 ? 'win.one' : 'win.many')}`; });
   fitNames(); if (prepped) dispatchEvent(new Event('pages'));
   opening(d.opening);
   ['skills', 'about'].forEach(k => { const off = (d.hide || []).includes(k); $('#' + k).hidden = off; $(`.nav nav a[href="#${k}"]`).hidden = off; });

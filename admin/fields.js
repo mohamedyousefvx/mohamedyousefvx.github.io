@@ -288,6 +288,38 @@ window.FIELDS = [
    [
     "lap.about",
     "Label of the last icon"
+   ],
+   [
+    "mn.close",
+    "File menu: close the laptop"
+   ],
+   [
+    "mn.move",
+    "Edit menu: move the folders"
+   ],
+   [
+    "mn.reset",
+    "Edit menu: put the folders back"
+   ],
+   [
+    "mn.icons",
+    "View menu: show as folders"
+   ],
+   [
+    "mn.list",
+    "View menu: show as a list"
+   ],
+   [
+    "mn.done",
+    "Button to finish moving"
+   ],
+   [
+    "mn.hint",
+    "Line shown while moving"
+   ],
+   [
+    "mn.open",
+    "Line shown over the closed laptop"
    ]
   ]
  ],

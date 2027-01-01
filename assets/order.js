@@ -7,7 +7,9 @@ const link = p => `${HOME}v/${encodeURIComponent(p.id)}/`, ar = v => /[\u0600-\u
 const ICON = { copy: 'M9.500 14.500l5-5M8 11l-2 2a3.500 3.500 0 0 0 5 5l2-2M16 13l2-2a3.500 3.500 0 0 0-5-5l-2 2', add: 'M12 5.500v13M5.500 12h13', done: 'M5.500 12.500l4.300 4.300L18.500 8' };
 const icon = k => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', true); p.setAttribute('d', ICON[k]); s.append(p); return s; };
 let picks = []; try { picks = JSON.parse(localStorage.getItem(KEY)) || []; } catch {} if (!Array.isArray(picks)) picks = [];
-const has = id => picks.some(x => x.id === id), keep = () => { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch {} };
+/* a video is chosen once, in every folder that shows it, also if it was added to the website twice */
+const same = (a, b) => a === b || (!!kit.data() && (find(a)?.youtube || a) === (find(b)?.youtube || b));
+const has = id => picks.some(x => same(x.id, id)), keep = () => { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch {} };
 
 /* ---------- small message ---------- */
 let tt; const toast = (m, act, fn) => { let t = $('.note2'); if (!t) { t = el('p', 'note2'); t.setAttribute('role', 'status'); } const top = [...$$('dialog')].filter(d => d.open).at(-1) || document.body; top.append(t); t.textContent = m; if (act) { const b = el('button', '', act); b.type = 'button'; b.addEventListener('click', () => { t.classList.remove('in'); fn(); }); t.append(b); } t.classList.remove('in'); void t.offsetWidth; t.classList.add('in'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('in'), act ? 6000 : 2800); };
@@ -24,7 +26,7 @@ function acts(p, wide) {
 }
 function mark(k, wide = k.parentNode?.classList.contains('pacts')) { const on = has(k.dataset.id), l = say(on ? 'or.added' : 'or.add'); k.setAttribute('aria-pressed', on); k.replaceChildren(icon(on ? 'done' : 'add')); if (wide) k.append(el('span', '', l)); else { k.setAttribute('aria-label', l); k.title = l; } }
 function toggle(p, k) {
-  if (has(p.id)) picks = picks.filter(x => x.id !== p.id); else { if (picks.length >= MAX) return toast(`You can choose up to ${MAX} videos.`); picks.push({ id: p.id, note: '' }); }
+  if (has(p.id)) picks = picks.filter(x => !same(x.id, p.id)); else { if (picks.length >= MAX) return toast(`You can choose up to ${MAX} videos.`); picks.push({ id: p.id, note: '' }); }
   keep(); sync(); const card = k.closest('.cell')?.querySelector('.card'); if (has(p.id) && card && !kit.calm()) kit.genie({ bmp: kit.shot(card), back: true, up: true, from: () => { const r = tray.getBoundingClientRect(); return { x: r.left + 46, y: r.top + r.height * .5, w: 40 }; }, to: () => card.getBoundingClientRect(), ms: 640, done: () => { tray.animate([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); } });
 }
 /* the buttons are part of the picture that flies, so they never pop in after it lands */
@@ -38,6 +40,7 @@ function sync() {
   if (!kit.data()) return; picks = picks.filter(x => find(x.id)); $$('.pick').forEach(k => mark(k)); const n = picks.length; tray.hidden = !n; document.documentElement.classList.toggle('hastray', !!n); if (!n) return;
   const pile = el('span', 'pile'); pile.append(...picks.slice(-3).map(x => small(find(x.id)))); const no = el('button', 'tno', say('or.clear')); no.type = 'button'; no.addEventListener('click', clear); const go = el('button', 'tgo', say('or.send')); go.type = 'button'; go.addEventListener('click', () => show('form')); tray.replaceChildren(pile, el('b', '', say(n === 1 ? 'or.one' : 'or.many', n)), no, go);
 }
+addEventListener('storage', e => { if (e.key !== KEY) return; try { picks = JSON.parse(e.newValue) || []; } catch { picks = []; } sync(); });
 { const t = $('.timeline'); if (t) new IntersectionObserver(([e]) => tray.classList.toggle('lift', e.isIntersecting)).observe(t); }
 
 /* ---------- the order window ---------- */
