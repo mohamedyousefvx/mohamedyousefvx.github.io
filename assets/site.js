@@ -395,7 +395,7 @@ const makeGenie = () => {
   }
   const run = n => {
     id = 0; size(); if (on) { gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } if (c) { c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, VW, VH); }
-    jobs.forEach(j => { if (!j.t0) j.t0 = n; const u1 = Math.min(1, (n - j.t0) / j.ms); if (j.live && !j.live()) return drop(j); if (j.out) { const a = 1 - (n - j.out) / 280; if (a <= 0 || j.back) return drop(j); draw(j, 1, a * a * (3 - 2 * a)); return; } draw(j, j.back ? 1 - u1 : u1, 1); if (u1 >= 1) { j.out = n; j.done(); } });
+    jobs.forEach(j => { if (!j.t0) j.t0 = n; const wait = j.soft || 0, el0 = n - j.t0; if (el0 < wait) { if (j.live && !j.live()) return drop(j); return draw(j, 1, ss(el0 / wait)); } /* its picture melts over the real thing before it moves */ const u1 = Math.min(1, (el0 - wait) / j.ms); if (j.live && !j.live()) return drop(j); if (j.out) { const a = 1 - (n - j.out) / 280; if (a <= 0 || j.back) return drop(j); draw(j, 1, a * a * (3 - 2 * a)); return; } draw(j, j.back ? 1 - u1 : u1, 1); if (u1 >= 1) { j.out = n; j.done(); } });
     if (jobs.size) id = requestAnimationFrame(run); else { cv.style.display = 'none'; if (cf) cf.style.display = 'none'; }
   };
   const go = j => { if (!j.tex) go.ready(j); jobs.add(j); cv.style.display = ''; if (cf) cf.style.display = ''; if (!id) id = requestAnimationFrame(run); };
@@ -439,12 +439,12 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
 
 /* the laptop is the way into the work: it turns around once, asks the visitor to pick a folder, then the camera goes through its screen */
 {
-  const scene = $('.lapscene'), lap = $('#lap'), spin = $('.spin', lap), scr = $('.scr', lap), ui = $('.ui', lap), os = $('#os'), osd = $('.osd', os), win = $('.win', os), body = $('#wbody'), bar = $('#tabs'), folds = $$('.fold', ui), marks = $$('.mk', scr);
+  const scene = $('.lapscene'), lap = $('#lap'), spin = $('.spin', lap), scr = $('.scr', lap), ui = $('.ui', lap), os = $('#os'), osd = $('.osd', os), win = $('.win', os), body = $('#wbody'), bar = $('#tabs'), folds = $$('.fold', ui), marks = $$('.mk', scr), lid = $('.lid', lap);
   const A = 'rotateX(-7deg) rotateY(-168deg)', B = 'rotateX(-11deg) rotateY(0deg)', PUSH = bez(.62, 0, .16, 1), wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
   let started = false, usable = false, vis = false, id = 0, last = 0, clock = 0, hx = 0, hy = 0, tx = 0, ty = 0, state = 'out', cam = null, from = null, pushed = false;
   const copy = ui.cloneNode(true); copy.setAttribute('aria-hidden', true); $$('button,a', copy).forEach(b => b.tabIndex = -1); osd.append(copy);
   const tell = () => $$('.clock').forEach(e => e.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })); tell(); setInterval(tell, 20000);
-  const pose = (flat = 0) => lap.style.transform = `translateY(${Math.sin(clock * 1.2) * 4 * (1 - flat)}px) rotateX(${-hy * 2.5 * (1 - flat) + 24 * flat}deg) rotateY(${hx * 6 * (1 - flat)}deg)`;
+  const tilt = flat => `translateY(${Math.sin(clock * 1.2) * 4 * (1 - flat)}px) rotateX(${-hy * 2.5 * (1 - flat) + 7 * flat}deg) rotateY(${hx * 6 * (1 - flat)}deg)`, hinge = flat => `rotateX(${-13 + 17 * flat}deg)`, pose = (flat = 0) => lap.style.transform = tilt(flat);
   const run = n => { id = 0; if (!vis || state !== 'out' || !fine) { last = 0; if (state === 'out') pose(); return; } clock += last ? Math.min(.05, (n - last) / 1000) : 0; last = n; hx = lerp(hx, tx, .07); hy = lerp(hy, ty, .07); pose(); id = requestAnimationFrame(run); };
   const wake = () => { if (vis && !id && !calm.matches) id = requestAnimationFrame(run); };
   function play() {
@@ -463,21 +463,29 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
     if (BW > w * 1.4 && b?.classList.contains('fold')) OX = clamp((b.offsetLeft / scr.clientWidth) * BW - w / 2, 0, BW - w);
     osd.style.width = BW + 'px'; osd.style.height = BH + 'px'; copy.style.setProperty('--u', parseFloat(getComputedStyle($('.fi', ui)).width) / 18 / scr.clientWidth * BW + 'px');
   };
-  const rest = () => { osd.style.transform = `translate(${-OX}px,${-OY}px)`; osd.style.borderRadius = 0; };
+  /* the window sits on whole screen pixels, also when Windows is scaled to 125%, so nothing shifts when its moving picture is replaced by the real one */
+  const seat = () => { const sh = $('.winsh', os), all = [win, sh].filter(Boolean), d = devicePixelRatio || 1, px = v => Math.round(v * d) / d; all.forEach(e => e.style.inset = ''); const s = getComputedStyle(win), W = os.clientWidth, H = os.clientHeight, l = px(parseFloat(s.left)), t = px(parseFloat(s.top)), r = px(W - parseFloat(s.right)), b = px(H - parseFloat(s.bottom)); all.forEach(e => e.style.inset = `${t}px ${W - r}px ${H - b}px ${l}px`); };
+  const rest = () => { osd.style.transform = `translate(${-OX}px,${-OY}px)`; osd.style.opacity = 1; osd.classList.add('full'); };
   const pin = q => {
     const w = BW, h = BH, [a, b, c, d] = q, dx1 = b[0] - c[0], dx2 = d[0] - c[0], sx = a[0] - b[0] + c[0] - d[0], dy1 = b[1] - c[1], dy2 = d[1] - c[1], sy = a[1] - b[1] + c[1] - d[1], D2 = dx1 * dy2 - dx2 * dy1 || 1e-6, g = (sx * dy2 - dx2 * sy) / D2, i = (dx1 * sy - sx * dy1) / D2;
-    osd.style.transform = `matrix3d(${[(b[0] - a[0] + g * b[0]) / w, (b[1] - a[1] + g * b[1]) / w, 0, g / w, (d[0] - a[0] + i * d[0]) / h, (d[1] - a[1] + i * d[1]) / h, 0, i / h, 0, 0, 1, 0, a[0], a[1], 0, 1].join()})`;
+    return `matrix3d(${[(b[0] - a[0] + g * b[0]) / w, (b[1] - a[1] + g * b[1]) / w, 0, g / w, (d[0] - a[0] + i * d[0]) / h, (d[1] - a[1] + i * d[1]) / h, 0, i / h, 0, 0, 1, 0, a[0], a[1], 0, 1].map(v => +v.toFixed(9)).join()})`;
   };
+  /* The camera move is worked out once, before it starts, and handed to the browser as three finished animations (the page's laptop, its tilt, the full-screen desktop). Nothing is measured, laid out or painted again while it runs, so it cannot shake or stutter */
+  const KN = 12, corners = o => marks.map(m => { const r = m.getBoundingClientRect(); return [r.left - o.left, r.top - o.top]; });
+  const center = q => { const X = q.map(p => p[0]), Y = q.map(p => p[1]); return { x: (Math.min(...X) + Math.max(...X)) / 2, y: (Math.min(...Y) + Math.max(...Y)) / 2, w: Math.max(...X) - Math.min(...X) }; };
   const aim = () => {
-    fitDesk(from); scene.style.transform = 'none'; const o = scene.getBoundingClientRect(), mid2 = () => { const r = marks.map(m => m.getBoundingClientRect()), X = r.map(e => e.left), Y = r.map(e => e.top); return { x: (Math.min(...X) + Math.max(...X)) / 2 - o.left, y: (Math.min(...Y) + Math.max(...Y)) / 2 - o.top, w: Math.max(...X) - Math.min(...X), h: Math.max(...Y) - Math.min(...Y) }; };
-    pose(0); const a = mid2(); pose(1); const b = mid2(); return { o, a, b, S: BW / b.w };
+    fitDesk(from); const was = scene.style.transform; scene.style.transform = 'none'; const o = scene.getBoundingClientRect(), Q = []; for (let n = 0; n <= KN; n++) { pose(n / KN); lid.style.transform = hinge(n / KN); Q.push(corners(o)); } scene.style.transform = was; const a = center(Q[0]), b = center(Q[KN]); return { o, a, b, Q, S: BW / b.w };
   };
-  const shoot = u => {
-    const e = PUSH(u), s = Math.pow(cam.S, e), k = (s - 1) / (cam.S - 1), lx = lerp(cam.a.x, cam.b.x, e), ly = lerp(cam.a.y, cam.b.y, e), X = lerp(cam.o.left + cam.a.x, BW / 2 - OX, k), Y = lerp(cam.o.top + cam.a.y, BH / 2 - OY, k);
-    pose(e); scene.style.transform = `translate(${X - cam.o.left - lx * s}px,${Y - cam.o.top - ly * s}px) scale(${s})`;
-    const x = -OX, y = -OY, full = [[x, y], [x + BW, y], [x + BW, y + BH], [x, y + BH]], t = clamp((e - .97) / .03), m = t * t * (3 - 2 * t); pin(marks.map((e, i) => { const r = e.getBoundingClientRect(); return [lerp(r.left, full[i][0], m), lerp(r.top, full[i][1], m)]; })); const sh = clamp(u / .07); osd.style.opacity = sh; ui.style.visibility = sh < 1 ? '' : 'hidden'; osd.style.borderRadius = `${1 - m}vw`;
+  const quad = e => { const x = e * KN, n = Math.min(KN - 1, Math.floor(x)), t = x - n, G = k => cam.Q[clamp(k, 0, KN)], A = G(n - 1), B = G(n), C = G(n + 1), E = G(n + 2); return B.map((p, i) => [0, 1].map(d => { const b = B[i][d], c = C[i][d], a = n ? A[i][d] : 2 * b - c, f = n < KN - 1 ? E[i][d] : 2 * c - b; return b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - f + t * (3 * (b - c) + f - a))); })); };
+  const shot3 = u => {
+    const e = PUSH(u), s = Math.pow(cam.S, e), k = (s - 1) / (cam.S - 1), lx = lerp(cam.a.x, cam.b.x, e), ly = lerp(cam.a.y, cam.b.y, e), x = lerp(cam.o.left + cam.a.x, BW / 2 - OX, k) - lx * s, y = lerp(cam.o.top + cam.a.y, BH / 2 - OY, k) - ly * s;
+    return { scene: `translate(${x - cam.o.left}px,${y - cam.o.top}px) scale(${s})`, lap: tilt(e), osd: pin(quad(e).map(p => [x + p[0] * s, y + p[1] * s])), o: clamp(u / .06), lid: hinge(e) }; /* the lid straightens on its hinge, so the screen faces the camera and the keyboard stays below it */
   };
-  const travel = (a, b, ms) => new Promise(ok => { let t0 = 0; const f = n => { if (!t0) t0 = n; const p = Math.min(1, (n - t0) / ms); shoot(lerp(a, b, p)); p < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); });
+  const hold3 = u => { const f = shot3(u); scene.style.transform = f.scene; lap.style.transform = f.lap; osd.style.transform = f.osd; osd.style.opacity = f.o; lid.style.transform = f.lid; };
+  const travel = async (a, b, ms) => {
+    const n = Math.round(ms / 8), F = Array.from({ length: n + 1 }, (_, i) => shot3(lerp(a, b, i / n))), o = { duration: ms, fill: 'both' }, go = [scene.animate(F.map(f => ({ transform: f.scene })), o), lap.animate(F.map(f => ({ transform: f.lap })), o), osd.animate(F.map(f => ({ transform: f.osd, opacity: f.o })), o), lid.animate(F.map(f => ({ transform: f.lid })), o)];
+    await Promise.all(go.map(g => g.finished)); hold3(b); go.forEach(g => g.cancel());
+  };
 
   /* a picture of the open window, for the genie */
   function winShot() {
@@ -494,21 +502,23 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
 
   async function enter(b) {
     if (!usable || state !== 'out' || !D) return; prep(); state = 'busy'; backed = false; from = b; const k = b.dataset.go;
-    os.classList.add('snap', 'on', 'still'); sec = D.sections[k] ? k : 'all'; cat = 'all'; ready = false; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; onScreen().forEach(c => { hold.delete(c); land(c); const i = $('img', c); if (i) i.loading = 'eager'; });
+    os.classList.add('snap', 'on', 'still'); seat(); sec = D.sections[k] ? k : 'all'; cat = 'all'; ready = false; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; onScreen().forEach(c => { hold.delete(c); land(c); const i = $('img', c); if (i) i.loading = 'eager'; });
     document.documentElement.classList.add('inos'); hush(true); try { history.pushState({ os: 1 }, ''); pushed = true; } catch { pushed = false; }
     const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { os.classList.remove('snap'); ready = true; hold.forEach(c => cio.observe(c)); hold.clear(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
-    if (calm.matches) { fitDesk(b); rest(); osd.style.opacity = 1; return show(); }
+    if (calm.matches) { fitDesk(b); rest(); return show(); }
     const f = twin(b) || copy, held = b.matches(':hover,:focus-visible'); if (held) copy.classList.add('quick'); b.classList.add('open'); f.classList.add('open'); if (held) { void copy.offsetHeight; copy.classList.remove('quick'); }
-    win.classList.add('pre'); cam = aim(); shoot(0); await wait(30); for (let i = 0; i < 10 && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40);
+    /* both desktops freeze in the same moment of the folders' little hello */
+    ui.classList.add('hush'); const A = $$('.fi img', ui), C = $$('.fi img', copy); A.forEach((m, i) => C[i].style.translate = getComputedStyle(m).translate);
+    win.classList.add('pre'); cam = aim(); hold3(0); await wait(30); for (let i = 0; i < 10 && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40);
     const sheet = genie.ready({ bmp: winShot(), up: true, from: slot(f), to: () => win.getBoundingClientRect(), ms: 900, done: show }); await frame(); await frame(); const go = travel(0, 1, 1000); await wait(400); copy.classList.add('busy'); await wait(160);
     f.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
-    genie(sheet); await go; rest();
+    genie(sheet); await go; rest(); scene.style.visibility = 'hidden';
   }
   async function leave() {
-    if (state !== 'in') return; state = 'busy'; ready = false; const end = () => { os.classList.remove('on'); copy.classList.remove('busy'); osd.style.opacity = 0; ui.style.visibility = ''; scene.style.transform = ''; document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open'); from && from.focus({ preventScroll: true }); wake(); };
+    if (state !== 'in') return; state = 'busy'; ready = false; const end = () => { os.classList.remove('on'); copy.classList.remove('busy'); osd.style.opacity = 0; ui.classList.remove('hush'); $$('.fi img', copy).forEach(m => m.style.translate = ''); scene.style.transform = scene.style.visibility = lid.style.transform = ''; document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open'); from && from.focus({ preventScroll: true }); wake(); };
     if (calm.matches) { win.classList.remove('up'); return end(); }
-    const bmp = winShot(); cam = null; const keep = lap.style.transform; cam = aim(); lap.style.transform = keep; shoot(1); const sheet = genie.ready({ bmp, back: true, up: true, from: slot(twin(from) || copy), to: () => win.getBoundingClientRect(), ms: 620, done: () => {} }); await frame(); genie(sheet); requestAnimationFrame(() => win.classList.remove('up'));
-    await wait(330); copy.classList.remove('busy'); setTimeout(() => { $$('.fold.open', copy).forEach(f => f.classList.remove('open')); from && from.classList.remove('open'); }, 260); await travel(1, 0, 900); end();
+    const bmp = winShot(); cam = aim(); osd.classList.remove('full'); scene.style.visibility = ''; hold3(1); const sheet = genie.ready({ bmp, back: true, soft: 130, up: true, from: slot(twin(from) || copy), to: () => win.getBoundingClientRect(), ms: 620, done: () => {} }); await frame(); genie(sheet); setTimeout(() => win.classList.remove('up'), 150);
+    await wait(440); copy.classList.remove('busy'); setTimeout(() => { $$('.fold.open', copy).forEach(f => f.classList.remove('open')); from && from.classList.remove('open'); }, 260); await travel(1, 0, 900); end();
   }
   const ask = () => { if (state !== 'in') return; if (pushed) { pushed = false; history.back(); setTimeout(leave, 160); } else leave(); };
   let backed = false; /* back was pressed while the window was still opening */
@@ -516,7 +526,7 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   $$('.dots,.leave', win).forEach(b => b.addEventListener('click', ask)); osd.addEventListener('click', ask);
   addEventListener('keydown', e => { if (e.key === 'Escape' && state === 'in' && !$('#player').open && !$('#order').open) ask(); });
   os.addEventListener('wheel', e => { if (!body.contains(e.target)) e.preventDefault(); }, { passive: false });
-  addEventListener('resize', () => { if (state === 'in') { fitDesk(from); rest(); } });
+  addEventListener('resize', () => { if (state !== 'out') seat(); if (state === 'in') { fitDesk(from); rest(); } });
   $$('[data-go]', ui).forEach(b => b.addEventListener('click', () => b.dataset.go === 'about' ? $('#about').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) : enter(b)));
 
   if (calm.matches) still();
@@ -551,13 +561,15 @@ const dlg = $('#player');
 const mmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
 function open(p, at = 0) {
   const f = el('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(p.youtube)}?autoplay=1&rel=0&playsinline=1${at ? `&start=${at}` : ''}`; f.addEventListener('pointerenter', () => cur.style.opacity = 0); f.title = p.title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
-  $('.pbox', dlg).style.setProperty('--r', RATIO[p.format] || RATIO.vertical); $('.vid', dlg).replaceChildren(window.PREVIEW ? Object.assign(picture(p), { className: 'poster', loading: 'eager' }) : f); if (window.PREVIEW) $('.vid', dlg).append(el('p', 'pvn glass', at ? `On the live website the video plays here from ${mmss(at)}.` : 'On the live website the video plays here, inside the page. This preview cannot play YouTube.'));
+  $('.pbox', dlg).style.setProperty('--r', RATIO[p.format] || RATIO.vertical); $('.vid', dlg).replaceChildren(Object.assign(picture(p), { className: 'poster', loading: 'eager' })); clearTimeout(dlg.t); if (!window.PREVIEW) dlg.open || calm.matches ? $('.vid', dlg).append(f) : dlg.t = setTimeout(() => $('.vid', dlg).append(f), 620); if (window.PREVIEW) $('.vid', dlg).append(el('p', 'pvn glass', at ? `On the live website the video plays here from ${mmss(at)}.` : 'On the live website the video plays here, inside the page. This preview cannot play YouTube.'));
   const h = $('h3', dlg); h.textContent = p.title; h.dir = 'auto'; $('.pinfo p', dlg).textContent = p.description || ''; $('.pacts', dlg).replaceWith(ORD.acts(p, true)); const ai = $('.aipart', dlg), k = p.aiPart; ai.hidden = !k; if (k) { ai.textContent = `AI only here: ${k.what ? k.what + ', ' : ''}${mmss(k.from)} to ${mmss(k.to)}`; ai.onclick = () => open(p, Math.floor(k.from)); }
   if (!dlg.open) { dlg.append(cur); dlg.showModal(); }
 }
-dlg.addEventListener('close', () => { $('.vid', dlg).replaceChildren(); ($('#order').open ? $('#order') : document.body).append(cur); });
-$('.x', dlg).addEventListener('click', () => dlg.close());
-dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+const shut = () => { if (!dlg.open || dlg.classList.contains('bye')) return; clearTimeout(dlg.t); if (calm.matches) return dlg.close(); dlg.classList.add('bye'); setTimeout(() => { dlg.classList.remove('bye'); dlg.close(); }, 240); };
+dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+dlg.addEventListener('close', () => { clearTimeout(dlg.t); $('.vid', dlg).replaceChildren(); ($('#order').open ? $('#order') : document.body).append(cur); });
+$('.x', dlg).addEventListener('click', shut);
+dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
 
 /* the five pictures that open the website. The originals are ready-made files; any other choice is cut to the logo's shapes here */
 const OPEN0 = 'vN5LNhzC-u0,Tu4_A2wopR4,dhMqki8jFhQ,cXQw1fm4q4k,KIhPuBRUa28'.split(','), shown5 = [...OPEN0]; let opened; const openingReady = new Promise(r => opened = r);
