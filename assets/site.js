@@ -359,6 +359,7 @@ function add(n) {
   const list = hit(), part = list.slice(shown, shown + n);
   part.forEach((p, i) => { const c = cols.reduce((a, b) => b.h < a.h - .01 ? b : a), r = RATIO[p.format] || RATIO.vertical, vr = r > 1 ? 4 / 3 : r; const k = card(p, i, vr); k.p = p; const cell = el('div', 'cell'); cell.append(k, ORD.acts(p)); c.e.append(cell); c.h += 1 / vr + .06; });
   shown += part.length; $('#more').hidden = shown >= list.length;
+  seatCards();
 }
 /* genie: a picture is pulled out of a small opening, squeezed through a neck, then spreads into its place, the way a Mac window comes back from the Dock.
    The graphics card bends one sheet per picture; pictures it is not allowed to read are drawn in strips instead */
@@ -438,6 +439,9 @@ function openUp(b) {
   };
   if (!im || (im.complete && im.naturalWidth)) go(); else { let ok = 0; const once = () => { if (!ok) { ok = 1; go(); } }; im.addEventListener('load', once, { once: true }); setTimeout(once, 900); }
 }
+/* only what is on the screen when a word is pressed comes out of it. Everything further down is already in its place, with its picture loaded, so scrolling never meets an empty spot */
+const eager = () => $$('#grid img').forEach(i => i.loading = 'eager');
+function seatCards() { if (!ready) return; const v = $('#wbody').getBoundingClientRect(), live = performance.now() < burstEnd; hold.forEach(b => { const r = b.getBoundingClientRect(); live && r.top < v.bottom && r.bottom > v.top ? cio.observe(b) : land(b); }); hold.clear(); setTimeout(eager, 1000); }
 const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => { cio.unobserve(e.target); setTimeout(() => openUp(e.target), i * 95); }), { rootMargin: '0px 0px -5% 0px' });
 
 /* the laptop is the way into the work: it turns around once, asks the visitor to pick a folder, then the camera goes through its screen */
@@ -504,9 +508,9 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   const onScreen = () => { const v = body.getBoundingClientRect(); return $$('.card', body).filter(b => { const r = b.getBoundingClientRect(); return r.top < v.bottom && r.bottom > v.top; }); };
   const hush = on => { [...document.body.children].forEach(e => { if (e !== os && e !== $('#genie') && e !== cur && e !== ORD.tray && e.tagName !== 'DIALOG' && e.tagName !== 'SCRIPT') e.inert = on; }); os.inert = !on; };
 
-  const fill = k => { sec = k; cat = 'all'; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; onScreen().forEach(c => { hold.delete(c); land(c); const i = $('img', c); if (i) i.loading = 'eager'; }); };
+  const fill = k => { sec = k; cat = 'all'; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; hold.forEach(land); hold.clear(); onScreen().forEach(c => { const i = $('img', c); if (i) i.loading = 'eager'; }); };
   const pictures = async n => { for (let i = 0; i < n && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40); };
-  const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { hush(true); os.classList.remove('snap'); ready = true; hold.forEach(c => cio.observe(c)); hold.clear(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
+  const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { hush(true); os.classList.remove('snap'); ready = true; eager(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
   const pulse = b => b.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }), rectW = () => win.getBoundingClientRect();
   async function enter(b) {
     if (!usable || state !== 'out' || !D) return; prep(); state = 'busy'; backed = false; from = b; const k = b.dataset.go;
@@ -567,7 +571,7 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
 const mid = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { rootMargin: '-38% 0px -38% 0px' });
 function card(p, i, r) {
   const b = el('button', 'card'); b.type = 'button'; b.style.setProperty('--r', r); b.setAttribute('aria-label', `Play ${p.title}`);
-  if (!calm.matches && !still) b.classList.add('off', 'wait');
+  if (!calm.matches && !still) b.classList.add('wait');
   const c = el('span', 'cap'), t = el('b'), txt = (p.cover || p.title).trim(), long = Math.max(...txt.split(/\s+/).map(w => w.length)), len = txt.length; if (/[\u0600-\u06ff]/.test(txt)) c.dir = 'rtl';
   t.style.setProperty('--fs', Math.min(128 / long, (len < 15 ? 12.4 : len < 26 ? 10.4 : 8.8) * (r > 1 ? .86 : 1)) + 'cqw');
   t.append(el('span', '', txt), el('span', 'lit2', txt)); t.lastChild.setAttribute('aria-hidden', true); c.append(el('u'), t, el('em', '', D.sections[sec] ? catName(p) : D.sections[p.section]?.label || ''));
@@ -576,9 +580,9 @@ function card(p, i, r) {
   if (fine && !calm.matches) {
     b.addEventListener('pointermove', e => { const q = b.getBoundingClientRect(), x = (e.clientX - q.left) / q.width, y = (e.clientY - q.top) / q.height; b.style.setProperty('--gx', x * 100 + '%'); b.style.setProperty('--gy', y * 100 + '%'); });
   }
-  if (calm.matches || still) return b; ready ? cio.observe(b) : hold.add(b); return b;
+  if (calm.matches || still) return b; hold.add(b); return b;
 }
-$('#more').addEventListener('click', () => add(STEP()));
+$('#more').addEventListener('click', () => { burst = null; burstEnd = performance.now() + 900; add(STEP()); });
 addEventListener('resize', () => { if (D && count() !== cn) { still = true; grid(true); still = false; } });
 
 const dlg = $('#player');
@@ -612,7 +616,7 @@ async function opening(ids) {
   })); opened(); tick();
 }
 /* the blurred pictures inside the glass */
-const frost = k => $$(`.fold[data-go="${k}"]`).forEach(f => $$('.pane b', f).forEach((b, i) => { const u = `url("${$$('.fi > img', f)[i]?.getAttribute('src') || ''}")`; if (b.style.backgroundImage !== u) b.style.backgroundImage = u; }));
+const frost = k => $$(`.fold[data-go="${k}"]`).forEach(f => $$('.pane b', f).forEach((b, i) => { const u = `url("${$$('.sl img', f)[i]?.getAttribute('src') || ''}")`; if (b.style.backgroundImage !== u) b.style.backgroundImage = u; }));
 const heading = $$('.hello b').map(b => ({ b, text: '' }));
 /* puts everything the dashboard can change on the page; runs again on every keystroke in its preview */
 function paint(d) {
