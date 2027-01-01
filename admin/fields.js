@@ -304,8 +304,8 @@ window.FIELDS = [
     "Button to go back on phones"
    ],
    [
-    "win.all",
-    "Tab that shows everything"
+    "win.best",
+    "Name of the middle folder, your own selection"
    ],
    [
     "win.allc",

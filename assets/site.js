@@ -6,7 +6,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t)
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(any-hover: hover) and (any-pointer: fine)').matches; /* a laptop with a touch screen still has a mouse */
 /* the website's words: these are the originals, data/site.json holds what the dashboard saved */
-const WORDS = {"word.edit": "EDIT", "word.motion": "MOTION", "pan.typed": "Melt the pieces into one solid logo. Surround it with a world of light.", "cut.0": "Grab the razor: cut on both sides of a boring clip.", "cut.1": "Good cut. Now the other side.", "cut.2": "Gone. Now press Join to close the gap.", "cut.3": "Smooth. One more boring clip to go.", "cut.4": "That is an edit: only the good parts stay.", "cut.join": "Join", "cut.again": "Cut it again", "ai.s0": "Story", "ai.s1": "Cutting silence", "ai.s2": "Captions", "ai.s3": "Masking", "ai.s4": "Extra shots", "ai.s5": "Final touches", "ai.saved": "Time saved", "lap.h": "What do you want to watch?", "win.back": "Back to website", "win.backs": "Back", "win.all": "Everything", "win.allc": "All", "win.one": "video", "win.many": "videos", "win.more": "Show more", "ab.years": "{n}+ years", "ab.near": "Nearly {n} years", "ab.yt": "of video editing and motion design", "ab.count": "{n} projects", "ab.ct": "you can watch on this page", "or.copy": "Copy link", "or.copied": "Link copied", "or.add": "Add to references", "or.added": "Added", "or.one": "1 reference", "or.many": "{n} references", "or.send": "Send to Mohamed", "or.h": "Your references", "or.p": "Tell me what you like in each one, and I will get them as a PDF.", "or.note": "What do you like here? (optional)", "or.name": "Your name", "or.type": "What do you need?", "or.both": "Both", "or.when": "When do you need it? (optional)", "or.msg": "Anything else? (optional)", "or.make": "Make my PDF", "or.ready": "Your PDF is ready", "or.hint": "Choose how to send it. The message opens ready, with the PDF link inside.", "or.wa": "Send on WhatsApp", "or.em": "Send by email", "or.share": "Share the PDF file", "or.dl": "Download the PDF", "or.back": "Edit my references", "or.hi": "Hi Mohamed, I picked these references from your website:", "pdf.t": "References", "pdf.open": "Open this order on the website", "or.clear": "Clear all", "or.cleared": "All cleared", "or.undo": "Undo"}, say = (k, n) => String(WORDS[k] ?? '').replace('{n}', n);
+const WORDS = {"word.edit": "EDIT", "word.motion": "MOTION", "pan.typed": "Melt the pieces into one solid logo. Surround it with a world of light.", "cut.0": "Grab the razor: cut on both sides of a boring clip.", "cut.1": "Good cut. Now the other side.", "cut.2": "Gone. Now press Join to close the gap.", "cut.3": "Smooth. One more boring clip to go.", "cut.4": "That is an edit: only the good parts stay.", "cut.join": "Join", "cut.again": "Cut it again", "ai.s0": "Story", "ai.s1": "Cutting silence", "ai.s2": "Captions", "ai.s3": "Masking", "ai.s4": "Extra shots", "ai.s5": "Final touches", "ai.saved": "Time saved", "lap.h": "What do you want to watch?", "win.back": "Back to website", "win.backs": "Back", "win.best": "Director's Cut", "win.allc": "All", "win.one": "video", "win.many": "videos", "win.more": "Show more", "ab.years": "{n}+ years", "ab.near": "Nearly {n} years", "ab.yt": "of video editing and motion design", "ab.count": "{n} projects", "ab.ct": "you can watch on this page", "or.copy": "Copy link", "or.copied": "Link copied", "or.add": "Add to references", "or.added": "Added", "or.one": "1 reference", "or.many": "{n} references", "or.send": "Send to Mohamed", "or.h": "Your references", "or.p": "Tell me what you like in each one, and I will get them as a PDF.", "or.note": "What do you like here? (optional)", "or.name": "Your name", "or.type": "What do you need?", "or.both": "Both", "or.when": "When do you need it? (optional)", "or.msg": "Anything else? (optional)", "or.make": "Make my PDF", "or.ready": "Your PDF is ready", "or.hint": "Choose how to send it. The message opens ready, with the PDF link inside.", "or.wa": "Send on WhatsApp", "or.em": "Send by email", "or.share": "Share the PDF file", "or.dl": "Download the PDF", "or.back": "Edit my references", "or.hi": "Hi Mohamed, I picked these references from your website:", "pdf.t": "References", "pdf.open": "Open this order on the website", "or.clear": "Clear all", "or.cleared": "All cleared", "or.undo": "Undo"}, say = (k, n) => String(WORDS[k] ?? '').replace('{n}', n);
 /* After Effects style easing: outgoing and incoming influence, zero speed at both keys */
 const bez = (x1, y1, x2, y2) => p => {
   if (p <= 0) return 0; if (p >= 1) return 1;
@@ -328,21 +328,24 @@ function picture(p) {
   i.addEventListener('error', () => { if (i.crossOrigin !== null && n) { n--; const was = cors; cors = false; next(); cors = was; i.addEventListener('load', () => { if (i.crossOrigin === null) cors = false; }, { once: true }); return; } next(); }); i.addEventListener('load', () => { if (i.naturalWidth <= 120) next(); }); next(); return i;
 }
 let still = false; /* rebuilt by a resize: no entrance */
-let D, sec = 'all', cat = 'all', shown = 0; const STEP = () => small() ? 10 : 16;
+const BEST0 = '1cbTfmaClNM,SJXk4T8e3BE,cXQw1fm4q4k,dhMqki8jFhQ,Tu4_A2wopR4,NszzKQ-rObI,KIhPuBRUa28,2BjAethdaac,HFLxbfY4I5M,vN5LNhzC-u0,A12uZT_Ho3Q,uDUuwNYxqDk'.split(','); /* the middle folder: the best of both, in the order chosen in the dashboard */
+const picks = () => { const all = pub(); return (D.best || BEST0).map(id => all.find(p => p.id === id)).filter(Boolean); }, nameOf = k => k === 'best' ? say('win.best') : D.sections[k]?.label || '';
+let hop = null; /* moves the visitor from one folder to another; set by the laptop */
+let D, sec = 'best', cat = 'all', shown = 0; const STEP = () => small() ? 10 : 16;
 const pub = () => D.projects.filter(p => p.status !== 'draft');
-const hit = () => pub().filter(p => (sec === 'all' || p.section === sec) && (cat === 'all' || p.category === cat));
+const hit = () => (sec === 'best' ? picks() : pub().filter(p => p.section === sec)).filter(p => (cat === 'all' || p.category === cat));
 const catName = p => (D.sections[p.section]?.categories.find(c => c.id === p.category) || {}).label || '';
 const btn = (label, on, fn) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('aria-pressed', on); b.addEventListener('click', () => { tapped = b; fn(); }); return b; };
 let tapped = null; /* the word that was pressed: its videos come out of it */
 function filters() {
-  const all = pub(), box = $('#tabs'), tabs = [['all', say('win.all')], ...Object.entries(D.sections).map(([k, s]) => [k, s.label])].filter(([k]) => k === 'all' || all.some(p => p.section === k));
-  if (!box.children.length) { box.append(el('i', 'thumb'), ...tabs.map(([k, l]) => { const b = btn(l, false, () => { if (sec === k) return; sec = k; cat = 'all'; filters(); swap(); }); b.dataset.k = k; return b; })); document.fonts && document.fonts.ready.then(slide); }
+  const all = pub(), box = $('#tabs'), tabs = Object.keys(D.sections).flatMap((k, i) => i ? [k] : [k, 'best']).filter(k => k === 'best' ? picks().length : all.some(p => p.section === k)).map(k => [k, nameOf(k)]);
+  if (!box.children.length) { box.append(el('i', 'thumb'), ...tabs.map(([k, l]) => { const b = btn(l, false, () => { if (sec === k || hop?.(k)) return; sec = k; cat = 'all'; filters(); swap(); }); b.dataset.k = k; return b; })); document.fonts && document.fonts.ready.then(slide); }
   $$('button', box).forEach(b => b.setAttribute('aria-pressed', b.dataset.k === sec)); slide();
   const cs = D.sections[sec] ? D.sections[sec].categories.filter(c => all.some(p => p.section === sec && p.category === c.id)) : [], open = cs.length > 1, ch = $('#chips');
   if (open && ch.dataset.k !== sec) { ch.dataset.k = sec; ch.replaceChildren(...[{ id: 'all', label: say('win.allc') }, ...cs].map((c, i) => { const b = btn(c.label, false, () => { if (cat === c.id) return; cat = c.id; filters(); swap(); }); b.dataset.c = c.id; b.style.setProperty('--i', i); return b; })); }
   $$('button', ch).forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cat)); $('#drawer').classList.toggle('open', open); ch.inert = !open; titled();
 }
-const titled = () => { const n = hit().length; $('.wt').textContent = `${D.sections[sec]?.label || say('win.all')}, ${n} ${say(n === 1 ? 'win.one' : 'win.many')}`; };
+const titled = () => { const n = hit().length; $('.wt').textContent = `${nameOf(sec)}, ${n} ${say(n === 1 ? 'win.one' : 'win.many')}`; };
 /* the glass thumb stretches toward the new tab, then its tail catches up */
 let tabX = 0;
 function slide() { const box = $('#tabs'), b = $('[aria-pressed=true]', box); if (!b) return; box.classList.toggle('back', b.offsetLeft < tabX); tabX = b.offsetLeft; box.style.setProperty('--tl', b.offsetLeft + 'px'); box.style.setProperty('--tr', box.clientWidth - b.offsetLeft - b.offsetWidth + 'px'); }
@@ -395,7 +398,7 @@ const makeGenie = () => {
   }
   const run = n => {
     id = 0; size(); if (on) { gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } if (c) { c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, VW, VH); }
-    jobs.forEach(j => { if (!j.t0) j.t0 = n; const wait = j.soft || 0, el0 = n - j.t0; if (el0 < wait) { if (j.live && !j.live()) return drop(j); return draw(j, 1, ss(el0 / wait)); } /* its picture melts over the real thing before it moves */ const u1 = Math.min(1, (el0 - wait) / j.ms); if (j.live && !j.live()) return drop(j); if (j.out) { const a = 1 - (n - j.out) / 280; if (a <= 0 || j.back) return drop(j); draw(j, 1, a * a * (3 - 2 * a)); return; } draw(j, j.back ? 1 - u1 : u1, 1); if (u1 >= 1) { j.out = n; j.done(); } });
+    jobs.forEach(j => { if (!j.t0) j.t0 = n; const wait = j.soft || 0, el0 = n - j.t0; if (el0 < wait) { if (j.live && !j.live()) return drop(j); return draw(j, 1, ss(el0 / wait)); } if (j.park) { j.t0 = n - wait; return draw(j, 1, 1); } /* its picture melts over the real thing before it moves */ const u1 = Math.min(1, (el0 - wait) / j.ms); if (j.live && !j.live()) return drop(j); if (j.out) { const a = 1 - (n - j.out) / 280; if (a <= 0 || j.back) return drop(j); draw(j, 1, a * a * (3 - 2 * a)); return; } draw(j, j.back ? 1 - u1 : u1, 1); if (u1 >= 1) { j.out = n; j.done(); } });
     if (jobs.size) id = requestAnimationFrame(run); else { cv.style.display = 'none'; if (cf) cf.style.display = 'none'; }
   };
   const go = j => { if (!j.tex) go.ready(j); jobs.add(j); cv.style.display = ''; if (cf) cf.style.display = ''; if (!id) id = requestAnimationFrame(run); };
@@ -481,7 +484,7 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   };
   const shot3 = u => {
     const e = PUSH(u), s = Math.pow(cam.S, e), k = (s - 1) / (cam.S - 1), lx = lerp(cam.a.x, cam.b.x, e), ly = lerp(cam.a.y, cam.b.y, e), x = lerp(cam.o.left + cam.a.x, BW / 2 - OX, k) - lx * s, y = lerp(cam.o.top + cam.a.y, BH / 2 - OY, k) - ly * s;
-    return { scene: `translate(${x - cam.o.left}px,${y - cam.o.top}px) scale(${s})`, v: rad(e) }; /* the lid straightens on its hinge, so the screen faces the camera and the keyboard stays below it */
+    return { x: x - cam.o.left, y: y - cam.o.top, s, scene: `translate(${x - cam.o.left}px,${y - cam.o.top}px) scale(${s})`, v: rad(e) }; /* the lid straightens on its hinge, so the screen faces the camera and the keyboard stays below it */
   };
   const hold3 = u => { const f = shot3(u); scene.style.transform = f.scene; wear(f.v); lid.style.transform = hinge(f.v); };
   const travel = (a, b, ms) => new Promise(ok => {
@@ -501,17 +504,32 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
   const onScreen = () => { const v = body.getBoundingClientRect(); return $$('.card', body).filter(b => { const r = b.getBoundingClientRect(); return r.top < v.bottom && r.bottom > v.top; }); };
   const hush = on => { [...document.body.children].forEach(e => { if (e !== os && e !== $('#genie') && e !== cur && e !== ORD.tray && e.tagName !== 'DIALOG' && e.tagName !== 'SCRIPT') e.inert = on; }); os.inert = !on; };
 
+  const fill = k => { sec = k; cat = 'all'; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; onScreen().forEach(c => { hold.delete(c); land(c); const i = $('img', c); if (i) i.loading = 'eager'; }); };
+  const pictures = async n => { for (let i = 0; i < n && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40); };
+  const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { hush(true); os.classList.remove('snap'); ready = true; hold.forEach(c => cio.observe(c)); hold.clear(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
+  const pulse = b => b.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }), rectW = () => win.getBoundingClientRect();
   async function enter(b) {
     if (!usable || state !== 'out' || !D) return; prep(); state = 'busy'; backed = false; from = b; const k = b.dataset.go;
-    os.classList.add('snap', 'on', 'still'); seat(); sec = D.sections[k] ? k : 'all'; cat = 'all'; ready = false; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; onScreen().forEach(c => { hold.delete(c); land(c); const i = $('img', c); if (i) i.loading = 'eager'; });
+    os.classList.add('snap', 'on', 'still'); seat(); ready = false; fill(k);
     document.documentElement.classList.add('inos'); try { history.pushState({ os: 1 }, ''); pushed = true; } catch { pushed = false; }
-    const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { hush(true); os.classList.remove('snap'); ready = true; hold.forEach(c => cio.observe(c)); hold.clear(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
     if (calm.matches) { cam = aim(); hold3(1); return show(); }
     b.classList.add('open'); ui.classList.add('hush');
-    win.classList.add('pre'); cam = aim(); hold3(0); await wait(30); for (let i = 0; i < 10 && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40);
+    win.classList.add('pre'); cam = aim(); hold3(0); await wait(30); await pictures(10);
     const sheet = genie.ready({ bmp: winShot(), up: true, from: slot(b), to: () => win.getBoundingClientRect(), ms: 900, done: show }); await frame(); await frame(); const go = travel(0, 1, 1000); await wait(400); ui.classList.add('busy'); await wait(160);
-    b.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
-    genie(sheet); await go;
+    pulse(b); genie(sheet); await go;
+  }
+  /* from folder to folder: the window goes back into its folder, the camera glides across the desktop, and the next window comes out of its own folder. Everything heavy happens in the short moment when the picture of the old window covers the screen and nothing moves */
+  const glideTo = (a, b, ms) => new Promise(ok => {
+    const mid = e => { const r = $('.fi', e).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, A = mid(a), p = shot3(1), o = cam.o; from = b; cam = aim(); hold3(1); const B = mid(b), q = shot3(1); scene.style.transform = p.scene;
+    const E = bez(.62, 0, .2, 1), n = Math.round(ms / 4), F = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, e = E(t), z = 1 + .085 * Math.sin(Math.PI * e), s = lerp(p.s, q.s, e), cx = lerp(A[0], B[0], e) - o.left, cy = lerp(A[1], B[1], e) - o.top; return `translate(${cx + (lerp(p.x, q.x, e) - cx) * z}px,${cy + (lerp(p.y, q.y, e) - cy) * z}px) scale(${s * z})`; }); let t0 = 0;
+    const step = t => { if (!t0) t0 = t; const k = Math.min(n, Math.round((t - t0) / ms * n)); scene.style.transform = F[k]; k < n ? requestAnimationFrame(step) : ok(); }; requestAnimationFrame(step);
+  });
+  hop = k => { const b = $(`.fold[data-go="${k}"]`, ui); if (state === 'busy') return true; if (state !== 'in' || calm.matches || !b || !from?.classList.contains('fold')) { if (b && state === 'in') { from = b; cam = aim(); hold3(1); } return false; } move(from, b, k); return true; };
+  async function move(a, b, k) {
+    state = 'busy'; backed = false; ready = false; $$('#tabs button').forEach(t => t.setAttribute('aria-pressed', t.dataset.k === k)); $('#tabs').classList.add('go'); slide(); await wait(325);
+    const away = genie.ready({ bmp: winShot(), back: true, soft: 120, park: true, up: true, from: slot(a), to: rectW, ms: 540, done: () => {} }); genie(away); await wait(150);
+    win.classList.remove('up'); win.classList.add('pre'); os.classList.add('snap', 'still'); fill(k); $('#tabs').classList.remove('go'); await pictures(6); const next = genie.ready({ bmp: winShot(), up: true, from: slot(b), to: rectW, ms: 840, done: show }); await frame(); away.park = false;
+    await wait(300); const go = glideTo(a, b, 680); await wait(110); b.classList.add('open'); await wait(130); a.classList.remove('open'); await wait(170); pulse(b); genie(next); await go;
   }
   async function leave() {
     if (state !== 'in') return; state = 'busy'; ready = false; const end = () => { os.classList.remove('on'); ui.classList.remove('hush', 'busy'); scene.style.transform = lid.style.transform = ''; pose(); document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open'); from && from.focus({ preventScroll: true }); wake(); };
@@ -593,6 +611,8 @@ async function opening(ids) {
     } catch { shown5[i] = ''; }
   })); opened(); tick();
 }
+/* the blurred pictures inside the glass */
+const frost = k => $$(`.fold[data-go="${k}"]`).forEach(f => $$('.gl b', f).forEach((b, i) => { const u = `url("${$$('.fi > img', f)[i]?.getAttribute('src') || ''}")`; if (b.style.backgroundImage !== u) b.style.backgroundImage = u; }));
 const heading = $$('.hello b').map(b => ({ b, text: '' }));
 /* puts everything the dashboard can change on the page; runs again on every keystroke in its preview */
 function paint(d) {
@@ -601,8 +621,8 @@ function paint(d) {
   heading.forEach(h => { const v = say('lap.h'); if (h.text === v) return; h.text = v; h.b.dir = ar(v) ? 'rtl' : 'ltr'; h.b.replaceChildren(...v.split(/\s+/).filter(Boolean).flatMap((w, n) => { const a = el('span'), i = el('i', '', w); i.style.setProperty('--i', n); a.append(i); return n ? [' ', a] : [a]; })); });
   ['edit', 'motion'].forEach(k => { const v = say('word.' + k), b = $(`.word[data-w=${k}]`); if (W[k].map(x => x.textContent).join('') === v) return; W[k] = (ar(v) ? [v] : [...v]).map(x => el('b', '', x)); b.replaceChildren(...W[k]); });
   if (!W.edit.length) W.edit = [$('.word[data-w=edit]').appendChild(el('b'))]; if (!W.motion.length) W.motion = [$('.word[data-w=motion]').appendChild(el('b'))];
-  Object.entries(d.sections).forEach(([k, s]) => $$(`.fold[data-go="${k}"] .fl`).forEach(e => e.textContent = s.label));
-  Object.keys(d.sections).forEach(k => { const ids = (d.folders?.[k] || []).filter(id => d.projects.some(p => p.id === id)); $$(`.fold[data-go="${k}"] .fi img`).forEach((im, i) => { const p = d.projects.find(p => p.id === ids[i]); if (!p) return; const u = p.thumb || `https://i.ytimg.com/vi/${encodeURIComponent(p.youtube)}/mqdefault.jpg`; if (im.getAttribute('src') !== u) im.src = u; }); });
+  Object.entries(d.sections).forEach(([k, s]) => $$(`.fold[data-go="${k}"] .fl`).forEach(e => e.textContent = s.label)); $$('.fold[data-go=best] .fl').forEach(e => e.textContent = say('win.best')); $('.desk').classList.toggle('two', !picks().length);
+  [...Object.keys(d.sections), 'best'].forEach(k => { const ids = (d.folders?.[k] || (k === 'best' ? picks().map(p => p.id) : [])).filter(id => d.projects.some(p => p.id === id)); $$(`.fold[data-go="${k}"] .fi img`).forEach((im, i) => { const p = d.projects.find(p => p.id === ids[i]); if (!p) return; const u = p.thumb || `https://i.ytimg.com/vi/${encodeURIComponent(p.youtube)}/mqdefault.jpg`; if (im.getAttribute('src') !== u) im.src = u; }); frost(k); });
   opening(d.opening);
   ['skills', 'about'].forEach(k => { const off = (d.hide || []).includes(k); $('#' + k).hidden = off; $(`.nav nav a[href="#${k}"]`).hidden = off; });
   $('#abt').textContent = d.about.title; $('#abp').textContent = d.about.text; $$('#abt,#abp').forEach(e => ar(e.textContent) ? e.dir = 'rtl' : e.removeAttribute('dir'));

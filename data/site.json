@@ -930,7 +930,7 @@
   "lap.about": "About me",
   "win.back": "Back to website",
   "win.backs": "Back",
-  "win.all": "Everything",
+  "win.best": "Director's Cut",
   "win.allc": "All",
   "win.one": "video",
   "win.many": "videos",
@@ -987,6 +987,11 @@
    "SJXk4T8e3BE",
    "dhMqki8jFhQ",
    "2BjAethdaac"
+  ],
+  "best": [
+   "1cbTfmaClNM",
+   "NszzKQ-rObI",
+   "vN5LNhzC-u0"
   ]
  },
  "opening": [
@@ -995,5 +1000,19 @@
   "dhMqki8jFhQ",
   "cXQw1fm4q4k",
   "KIhPuBRUa28"
+ ],
+ "best": [
+  "1cbTfmaClNM",
+  "SJXk4T8e3BE",
+  "cXQw1fm4q4k",
+  "dhMqki8jFhQ",
+  "Tu4_A2wopR4",
+  "NszzKQ-rObI",
+  "KIhPuBRUa28",
+  "2BjAethdaac",
+  "HFLxbfY4I5M",
+  "vN5LNhzC-u0",
+  "A12uZT_Ho3Q",
+  "uDUuwNYxqDk"
  ]
 }

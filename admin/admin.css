@@ -104,3 +104,4 @@ aside [aria-current=page]{background:var(--yel)!important;color:var(--blue);font
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin-top:16px}.pk img,.pk .ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:rgba(6,30,36,.6)}.pk b{display:block;padding:9px 12px 12px;font-size:13.5px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}.pk[aria-pressed=true]{box-shadow:0 0 0 3px var(--yel)}
 @media (max-width:760px){.sr{gap:6px}.sr .edit{display:none}.grip{width:38px}.no{width:20px}.slots.five{gap:7px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}}
 .one{grid-template-columns:minmax(0,1fr)}.slot .ph,.pk .ph{background:#1c5361}
+#shbody h2{margin:28px 0 12px}
