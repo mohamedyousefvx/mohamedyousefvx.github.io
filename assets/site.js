@@ -14,7 +14,7 @@ const bez = (x1, y1, x2, y2) => p => {
   for (let i = 0; i < 22; i++) { t = (a + b) / 2; const x = 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t * t * x2 + t ** 3; x < p ? a = t : b = t; }
   return 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3;
 };
-const SHARP = bez(.01, 0, 0, 1), MID = bez(.7, 0, .25, 1), SOFT = bez(.32, 0, 0, 1), SLAM = bez(1, 0, .65, 1), LINK = bez(.35, 0, .45, 1);
+const MAG = bez(.8, 0, .5, 1), SHARP = bez(.01, 0, 0, 1), MID = bez(.7, 0, .25, 1), SOFT = bez(.32, 0, 0, 1), SLAM = bez(1, 0, .65, 1), LINK = bez(.35, 0, .45, 1);
 const key = (t, a, b, e = SOFT) => e(clamp((t - a) / (b - a)));
 
 /* ---------- hero: raw footage to finished shot ---------- */
@@ -24,7 +24,7 @@ const P = Object.fromEntries($$('.panel').map(p => [p.dataset.p, p]));
 const curve = $('.curve'), dot = $('.panel circle'), typed = $('.type span'), wheels = $$('.wheels i'), bars = $$('.bars i'), clips = $$('.clip'), g1 = $('.g1');
 const PCS = $$('.pc').map(e => ({ e, f: $('.f', e), s: $$('.s', e), r: $('.r', e), c: $('.c', e), g: $('.y', e), x: 0, y: 0 }));
 const STOPS = [0, 1.1, 3.4, 6.7, 10];
-const TILT = [-7, 5, -3, 6, -5], SPIN = [360, -360, 360, -360, 360];
+const TILT = [-7, 5, -3, 6, -5], SPIN = [360, -360, 360, -360, 360], AWAY = [-178, -74, -36, 26, 132], AWAYS = [-120, -21, -3, 57, 160]; /* where every piece waits so that none ever passes over another */
 const small = () => innerWidth <= 860;
 let U = 1, HW = 1, HH = 1, ox = 0, oy = 0;
 const cv = $('#world'), g = cv.getContext('2d');
@@ -100,37 +100,36 @@ const SOLID = (() => {
     part(i, css, th, o) { if (o.melt >= 1.35) return; const thaw = o.melt > 0; gl.enable(gl.DEPTH_TEST); if (!thaw) gl.disable(gl.BLEND); gl.uniform1i(u.mode, thaw ? 2 : 0); if (thaw) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } const m = parts[i], x = m.r[0] + m.r[2] / 2, y = m.r[1] + m.r[3] / 2, M = me.L.translate((x - 409) * U, (y - 327) * U).multiply(new DOMMatrix(css)).scale(U, U, U).translate(-x, -y, thaw ? .3 + i * .12 : i * .12); gl.uniformMatrix4fv(u.M, false, M.toFloat32Array()); gl.uniform4f(u.R, ...m.r); gl.uniform1f(u.D, 45 * th); gl.uniform1f(u.mixAB, o.mix); gl.uniform1f(u.gold, o.gold ? 1 : 0); gl.uniform1f(u.melt, o.melt); const t = TX.p[i]; bind(0, t.r); bind(1, t.c); bind(2, t.y); gl.bindVertexArray(m.a); gl.drawArrays(gl.TRIANGLES, 0, th > .001 && !thaw ? m.n : m.face); },
     glow(a) { if (a < .004) return; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1i(u.mode, 1); gl.uniform1f(u.alpha, a); gl.uniform4f(u.R, ...gr); gl.uniform1f(u.D, 1); gl.uniformMatrix4fv(u.M, false, me.L.scale(U, U, U).translate(-409, -327, 4).toFloat32Array()); bind(0, TX.g); gl.bindVertexArray(quad.a); gl.drawArrays(gl.TRIANGLES, 0, 6); }
   };
-  /* the merge: whole pieces flow together like drops of liquid. Every piece is a distance field; a soft minimum between them grows necks, then surface tension pulls the blob into the logo */
+  /* the merge: whole pieces flow together only where they touch. Every piece is a distance field. Where two of them face each other a small tight neck of liquid grows between them, like magnets closing; every other edge stays sharp */
   const LQ = (() => {
     const five = f => [0, 1, 2, 3, 4].map(f).join(''), pr = gl.createProgram(), pad = 64, cell = 2.5;
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'in vec3 p; uniform mat4 M; uniform vec4 V; out vec2 lg; void main(){ vec4 q = M * vec4(p.xy, 0., 1.); float w = 1. - q.z / 1500.; gl_Position = vec4((V.x * w + q.x) / V.z * 2. - w, w - (V.y * w + q.y) / V.w * 2., -q.z / 2400. * w, w); lg = p.xy; }'));
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `in vec2 lg; out vec4 o; uniform mat4 M; uniform sampler2D W, ${[0, 1, 2, 3, 4].map(i => `S${i}, Y${i}`).join(', ')}; uniform vec4 R[5], A[5]; uniform vec3 eye; uniform float k, liq, fin, now;
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `in vec2 lg; out vec4 o; uniform mat4 M; uniform sampler2D W, ${[0, 1, 2, 3, 4].map(i => `S${i}, Y${i}`).join(', ')}; uniform vec4 R[5], A[5]; uniform vec3 eye; uniform float k, fin, gold;
       vec2 to(int i, vec2 p){ vec2 c = R[i].xy + R[i].zw * .5, q = p - c - A[i].xy; float a = cos(A[i].z), b = sin(A[i].z); return c + vec2(a * q.x + b * q.y, a * q.y - b * q.x) / A[i].w; }
-      float smin(float a, float b){ float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
-      float one(sampler2D s, int i, vec2 p){ vec2 z = R[i].zw + ${pad * 2}., u = (to(i, p) - R[i].xy + ${pad}.) / z, c = clamp(u, .004, .996); return (texture(s, c).r + length((u - c) * z)) * A[i].w; }
-      float sd(vec2 p){ float d = one(S0, 0, p); ${five(i => i ? `d = smin(d, one(S${i}, ${i}, p)); ` : '')} return d + liq * 1.8 * sin(p.x * .034 + now * 4.6) * sin(p.y * .041 - now * 3.9); }
-      vec2 grad(vec2 p){ vec2 e = vec2(1.6, 0.), g = vec2(sd(p + e.xy) - sd(p - e.xy), sd(p + e.yx) - sd(p - e.yx)); return g / max(length(g), 1e-4); }
+      vec3 one(sampler2D s, int i, vec2 p){ vec2 z = R[i].zw + ${pad * 2}., u = (to(i, p) - R[i].xy + ${pad}.) / z, c = clamp(u, .004, .996); vec3 v = texture(s, c).rgb; float a = cos(A[i].z), b = sin(A[i].z); return vec3((v.x + length((u - c) * z)) * A[i].w, a * v.y - b * v.z, b * v.y + a * v.z); }
+      vec2 N;
+      void link(inout float d, vec3 a, vec3 b){ float w = smoothstep(.55, -.45, dot(a.yz, b.yz)), K = k * w, m = max(a.x, b.x); if (K < .4) return; d = min(d, max(K, min(a.x, b.x)) - length(max(vec2(K - a.x, K - b.x), 0.))); }
+      float sd(vec2 p){ vec3 ${[0, 1, 2, 3, 4].map(i => `a${i} = one(S${i}, ${i}, p)`).join(', ')}; float d = min(min(min(a0.x, a1.x), min(a2.x, a3.x)), a4.x); ${[0, 1, 2, 3].map(i => `link(d, a${i}, a${i + 1}); `).join('')} float q = min(min(min(a0.x, a1.x), min(a2.x, a3.x)), a4.x); N = ${[0, 1, 2, 3, 4].map(i => `a${i}.yz * exp((q - a${i}.x) * .22)`).join(' + ')}; return d; }
       void main(){
         vec3 ray = vec3(lg, 0.) - eye; vec2 run = ray.xy * (-45. / ray.z); float L = length(run), px = max(length(fwidth(lg)) * .75, .2), d = sd(lg); if (d > L + px * 2.) discard;
         float face = clamp(.5 - d / px, 0., 1.), wa = 0.; vec3 side = vec3(0.);
-        if (face < 1.) { vec2 dr = run / max(L, 1e-4), at = lg; float s = 0., best = d; for (int i = 0; i < 16; i++) { float e = sd(lg + dr * s); if (e < best) { best = e; at = lg + dr * s; } if (e < .12 || s >= L) break; s = min(L, s + max(e, .5)); }
-          wa = clamp(.5 - best / px, 0., 1.); if (wa > 0.) { vec3 n = normalize(mat3(M) * vec3(grad(at), 0.)); side = mix(vec3(.43, .345, .15), vec3(.9, .745, .4), smoothstep(-.7, .9, dot(n, normalize(vec3(-.45, -.7, .55))))); } }
+        if (face < 1.) { vec2 dr = run / max(L, 1e-4), at = N; float s = 0., best = d; for (int i = 0; i < 16; i++) { float e = sd(lg + dr * s); if (e < best) { best = e; at = N; } if (e < .12 || s >= L) break; s = min(L, s + max(e, .5)); }
+          wa = clamp(.5 - best / px, 0., 1.); if (wa > 0.) { vec3 n = normalize(mat3(M) * vec3(at + 1e-5, 0.)); side = mix(vec3(.43, .345, .15), vec3(.9, .745, .4), smoothstep(-.7, .9, dot(n, normalize(vec3(-.45, -.7, .55))))); } }
         vec3 f = vec3(0.);
-        if (face > 0.) { float t[5]; ${five(i => `t[${i}] = one(S${i}, ${i}, lg); `)} float m = min(min(min(t[0], t[1]), min(t[2], t[3])), t[4]), sum = 0., g; vec4 y;
-          ${five(i => `y = texture(Y${i}, (to(${i}, lg) - R[${i}].xy) / R[${i}].zw); g = max(0., 1. - (t[${i}] - m) / (k * .7 + 3.)); g *= g; sum += g; f += g * mix(vec3(.96, .82, .5), y.rgb, y.a); `)} f /= sum; float v = clamp(lg.y / 654., 0., 1.); f = mix(f, mix(mix(vec3(1., .925, .735), vec3(.996, .882, .57), smoothstep(0., .5, v)), vec3(.935, .795, .44), smoothstep(.45, 1., v)), smoothstep(0., .75, liq));
-          if (liq > .01 && d > -34.) { float b = smoothstep(-34., 0., d); vec3 n = normalize(vec3(grad(lg) * b * b * 1.5, 1.)); float l = dot(n, normalize(vec3(-.4, -.75, .8))); f += liq * (vec3(1., .96, .8) * pow(max(l, 0.), 14.) * .5 * b + (l - .8) * .2 * b); }
+        if (face > 0.) { float t[5]; ${five(i => `t[${i}] = one(S${i}, ${i}, lg).x; `)} float m = min(min(min(t[0], t[1]), min(t[2], t[3])), t[4]), sum = 0., g; vec4 y;
+          ${five(i => `y = texture(Y${i}, (to(${i}, lg) - R[${i}].xy) / R[${i}].zw); g = max(0., 1. - (t[${i}] - m) / (k * .4 + 3.)); g *= g; sum += g; f += g * mix(vec3(.96, .82, .5), y.rgb, y.a); `)} f /= sum; float v = clamp(lg.y / 654., 0., 1.); f = mix(f, mix(mix(vec3(1., .925, .735), vec3(.996, .882, .57), smoothstep(0., .5, v)), vec3(.935, .795, .44), smoothstep(.45, 1., v)), gold);
           vec4 w = texture(W, lg / vec2(818., 654.)); f = mix(f, mix(vec3(.96, .82, .5), w.rgb, w.a), fin); }
         float a = max(face, wa); o = vec4(mix(side, f, face) * a, a); }`));
     gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr)); return null; }
-    const loc = n => gl.getUniformLocation(pr, n), L = Object.fromEntries(['M', 'V', 'R', 'A', 'eye', 'k', 'liq', 'fin', 'now'].map(n => [n, loc(n)])), box = gl.createVertexArray(), bb = gl.createBuffer(); gl.bindVertexArray(box); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-170, -150, 0, 990, -150, 0, 990, 810, 0, -170, -150, 0, 990, 810, 0, -170, 810, 0]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    const loc = n => gl.getUniformLocation(pr, n), L = Object.fromEntries(['M', 'V', 'R', 'A', 'eye', 'k', 'fin', 'gold'].map(n => [n, loc(n)])), box = gl.createVertexArray(), bb = gl.createBuffer(); gl.bindVertexArray(box); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-170, -150, 0, 990, -150, 0, 990, 810, 0, -170, -150, 0, 990, 810, 0, -170, 810, 0]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.useProgram(pr); gl.uniform1i(loc('W'), 3); for (let i = 0; i < 5; i++) { gl.uniform1i(loc('S' + i), 4 + i); gl.uniform1i(loc('Y' + i), 9 + i); } gl.useProgram(prog);
     const S = [], ds = $$('#my path').map(e => e.getAttribute('d'));
-    const field = i => { if (S[i]) return; const r = parts[i].r, P = line(ds[i]), n = P.length, w = Math.ceil((r[2] + pad * 2) / cell), h = Math.ceil((r[3] + pad * 2) / cell), sx = (r[2] + pad * 2) / w, sy = (r[3] + pad * 2) / h, D = new Float32Array(w * h), E = P.map((a, j) => { const b = P[(j + 1) % n], ex = b[0] - a[0], ey = b[1] - a[1]; return [a[0], a[1], ex, ey, 1 / (ex * ex + ey * ey), b[1]]; });
-      for (let y = 0, o = 0; y < h; y++) for (let x = 0, py = r[1] - pad + (y + .5) * sy; x < w; x++, o++) { const X = r[0] - pad + (x + .5) * sx; let m = 1e9, ins = false; for (let j = 0; j < n; j++) { const e = E[j], ax = X - e[0], ay = py - e[1]; let t = (ax * e[2] + ay * e[3]) * e[4]; t = t < 0 ? 0 : t > 1 ? 1 : t; const qx = ax - e[2] * t, qy = ay - e[3] * t, q = qx * qx + qy * qy; if (q < m) m = q; if ((e[1] > py) !== (e[5] > py) && ax < e[2] * ay / e[3]) ins = !ins; } D[o] = ins ? -Math.sqrt(m) : Math.sqrt(m); }
-      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, D); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); S[i] = t; };
+    const field = i => { if (S[i]) return; const r = parts[i].r, P = line(ds[i]), n = P.length, w = Math.ceil((r[2] + pad * 2) / cell), h = Math.ceil((r[3] + pad * 2) / cell), sx = (r[2] + pad * 2) / w, sy = (r[3] + pad * 2) / h, D = new Float32Array(w * h * 4), E = P.map((a, j) => { const b = P[(j + 1) % n], ex = b[0] - a[0], ey = b[1] - a[1]; return [a[0], a[1], ex, ey, 1 / (ex * ex + ey * ey), b[1]]; });
+      for (let y = 0, o = 0; y < h; y++) for (let x = 0, py = r[1] - pad + (y + .5) * sy; x < w; x++, o++) { const X = r[0] - pad + (x + .5) * sx; let m = 1e9, ins = false, gx = 0, gy = 0; for (let j = 0; j < n; j++) { const e = E[j], ax = X - e[0], ay = py - e[1]; let t = (ax * e[2] + ay * e[3]) * e[4]; t = t < 0 ? 0 : t > 1 ? 1 : t; const qx = ax - e[2] * t, qy = ay - e[3] * t, q = qx * qx + qy * qy; if (q < m) { m = q; gx = qx; gy = qy; } if ((e[1] > py) !== (e[5] > py) && ax < e[2] * ay / e[3]) ins = !ins; } const l = Math.sqrt(m) || 1e-6, f = ins ? -1 : 1; D[o * 4] = f * l; D[o * 4 + 1] = f * gx / l; D[o * 4 + 2] = f * gy / l; }
+      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, D); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); S[i] = t; };
     const RR = new Float32Array(parts.flatMap(m => m.r)); for (let i = 0; i < 5; i++) setTimeout(() => { if (me.on) field(i); }, 700 + i * 90);
     return (A, v) => { for (let i = 0; i < 5; i++) field(i); gl.useProgram(pr); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); const M = me.L.scale(U, U, U).translate(-409, -327, 0), e = M.inverse().transformPoint(new DOMPoint(0, 0, 1500));
-      gl.uniformMatrix4fv(L.M, false, M.toFloat32Array()); gl.uniform4f(L.V, ox, oy, HW, HH); gl.uniform4fv(L.R, RR); gl.uniform4fv(L.A, A); gl.uniform3f(L.eye, e.x / e.w, e.y / e.w, e.z / e.w); gl.uniform1f(L.k, Math.max(v.k, .01)); gl.uniform1f(L.liq, v.liq); gl.uniform1f(L.fin, v.fin); gl.uniform1f(L.now, v.now);
+      gl.uniformMatrix4fv(L.M, false, M.toFloat32Array()); gl.uniform4f(L.V, ox, oy, HW, HH); gl.uniform4fv(L.R, RR); gl.uniform4fv(L.A, A); gl.uniform3f(L.eye, e.x / e.w, e.y / e.w, e.z / e.w); gl.uniform1f(L.k, Math.max(v.k, .01)); gl.uniform1f(L.fin, v.fin); gl.uniform1f(L.gold, v.gold);
       bind(3, TX.w); for (let i = 0; i < 5; i++) { bind(4 + i, S[i]); bind(9 + i, TX.p[i].y); } gl.bindVertexArray(box); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); };
   })();
   me.liquid = LQ;
@@ -151,7 +150,7 @@ function draw() {
   const mg = key(t, 7.35, 8.65, MID), pulse = Math.sin(Math.PI * clamp((t - 7.2) / 1.7));
   const z = .93 + key(t, 0, 3.3, MID) * .1 - key(t, 2.9, 4.9, MID) * .12 + key(t, 4.5, 7, MID) * .1 + pulse * .04 + key(t, 5.7, 7.9, LINK) * .09 - key(t, 7.5, 10, LINK) * .09, RY = ry + cx * 15 + sway, RX = rx - cy * 9 + s * 24;
   const G = SOLID?.on ? SOLID : null, turn = `rotateX(${RX}deg) rotateY(${RY}deg) scale(${z})`; logo.style.transform = turn; if (G) G.begin(turn);
-  const th = key(t, 2.9, 4.4, LINK), gone = clamp((mg - .42) / .3), left = 1 - gone, spread = lerp(140, 178, key(t, -.2, 3, bez(.25, 0, .5, 1))), grow = lerp(.41, .5, key(t, -.2, 3, bez(.25, 0, .5, 1)));
+  const th = key(t, 2.5, 4.1, LINK), gone = clamp((mg - .42) / .3), left = 1 - gone, spread = lerp(140, 178, key(t, -.2, 3, bez(.25, 0, .5, 1))), grow = lerp(.41, .5, key(t, -.2, 3, bez(.25, 0, .5, 1)));
   /* points of light: scattered, drawn into the logo to fuse it, then thrown out as the halo */
   let nb = 0, nf = 0; if (!G) { g.clearRect(0, 0, HW, HH); dg.clearRect(0, 0, HW, HH); }
   const on = clamp((t - 6.1) / .6); g1.style.opacity = .55 + key(t, 7.4, 9.4) * .45;
@@ -171,16 +170,16 @@ function draw() {
   const flow = G && G.liquid && t >= 5.5 && t < 8.05, drops = flow ? new Float32Array(20) : null; if (G && (G.liquid ? t >= 8.05 : mg > 0)) G.solid();
   PCS.forEach((p, i) => {
     const inn = key(t, i * .1 - .2, 1.3 + i * .1, SHARP), c = 1.05 + i * .27, a = key(t, c, c + 1.7, bez(.08, .3, .15, 1)), q = key(t, c, c + .8, SOFT), cut = t >= c;
-    /* before they turn, the pieces step apart and get a little smaller, so each one turns inside its own space */
-    const e = key(t, 2.3 + i * .03, 4 + i * .03, LINK) - key(t, 5 + i * .03, 7.1 + i * .03, LINK), sp = key(t, 2.6 + i * .07, 5.2 + i * .07, bez(.42, 0, .3, 1)) * SPIN[i], solid = Math.abs(sp) >= 90; /* the footage turns away and the logo itself turns in */
+    /* every piece lives in its own space until all of them close like magnets */
+    const e = 1 - key(t, 5.1 + Math.abs(i - 2) * .07, 6.55 + Math.abs(i - 2) * .07, MAG), sp = key(t, 2.6 + i * .07, 5.2 + i * .07, bez(.42, 0, .3, 1)) * SPIN[i], solid = Math.abs(sp) >= 90; /* the footage turns away and the logo itself turns in */
     const rawX = p.x + (i - 2) * spread * U, rawY = p.y + (i % 2 ? 26 : -18) * U + (1 - inn) * 900 * U;
-    const X = lerp(rawX, 0, a) + e * ((i - 2) * (small() ? 72 : 86) - (small() ? 0 : 48)) * U, Y = lerp(rawY, 0, a), sc = lerp(grow, 1, a) * (1 - e * .42), rot = lerp(TILT[i] + (1 - inn) * 22, 0, a);
-    const pose = `translate3d(${X}px,${Y}px,0) rotateZ(${rot + e * TILT[i] * 1.2}deg) rotateY(${sp}deg) scale(${sc})`; p.e.style.transform = pose;
+    const X = lerp(rawX, e * (small() ? AWAYS : AWAY)[i] * U, a), Y = lerp(rawY, 0, a), sc = lerp(grow, 1 - e * (small() ? .44 : .4), a), rot = lerp(TILT[i] + (1 - inn) * 22, e * TILT[i] * 1.2, a);
+    const pose = `translate3d(${X}px,${Y}px,0) rotateZ(${rot}deg) rotateY(${sp}deg) scale(${sc})`; p.e.style.transform = pose;
     p.f.style.visibility = q >= 1 ? 'hidden' : 'visible'; p.f.style.opacity = cut ? (1 - q) * .8 : clamp(inn * 4); p.f.style.transform = `translateY(${q * 260 * U}px) rotate(${q * TILT[i] * 2}deg)`; p.f.style.filter = cut && t < c + .1 ? 'brightness(1.8)' : 'none';
-    const gr = key(t, 1.7 + i * .17, 2.5 + i * .17, SOFT); if (flow) { drops.set([X / U, Y / U, (rot + e * TILT[i] * 1.2) * Math.PI / 180, sc], i * 4); return; } if (G) { if (G.liquid && t >= 8.05) return; if (cut) G.part(i, pose, th, { mix: gr, gold: Math.abs(sp) >= 180, melt: mg * 1.35 }); return; } p.r.style.opacity = cut && gr < 1 ? 1 : 0; p.c.style.opacity = solid ? 0 : gr; p.g.style.opacity = solid ? left : 0;
+    const gr = key(t, 1.7 + i * .17, 2.5 + i * .17, SOFT); if (flow) { drops.set([X / U, Y / U, rot * Math.PI / 180, sc], i * 4); return; } if (G) { if (G.liquid && t >= 8.05) return; if (cut) G.part(i, pose, th, { mix: gr, gold: Math.abs(sp) >= 180, melt: mg * 1.35 }); return; } p.r.style.opacity = cut && gr < 1 ? 1 : 0; p.c.style.opacity = solid ? 0 : gr; p.g.style.opacity = solid ? left : 0;
     p.s.forEach((l, k) => { l.style.opacity = th > 0 && gone < 1 ? 1 : 0; l.style.transform = `translateZ(${-(10 - k) * 4.5 * U * th}px)`; });
   });
-  if (flow) { const liq = key(t, 5.5, 6.7, LINK) - key(t, 7.1, 8.03, LINK); G.liquid(drops, { k: 62 * liq, liq, fin: key(t, 7.2, 8.03, LINK), now: t }); }
+  if (flow) { const liq = key(t, 5.5, 6.1, LINK) - key(t, 6.9, 7.9, LINK); G.liquid(drops, { k: 44 * liq, gold: key(t, 5.5, 5.9, LINK), fin: key(t, 7.1, 8.03, LINK) }); }
   /* the pieces melt into one solid logo */
   if (G) G.glow(pulse * pulse * .95); else {
   WH.y.style.opacity = mg > 0 ? 1 : 0; WH.y.style.setProperty('--m', mg * 135 + '%'); WH.y.style.transform = `translateZ(${1.5 * U}px)`;
