@@ -1,0 +1,11 @@
+/* one calm hover for every button: the glass gets a little lighter, nothing sweeps or jumps */
+.fx{position:relative;isolation:isolate;overflow:hidden;--fc:rgba(255,255,255,.13);transition:box-shadow .7s ease,background-color .5s ease,color .5s ease,opacity .5s ease,scale .3s ease}
+.fx.again,.fx.jn{position:absolute}.fx.x{position:fixed}
+.fx:after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--fc);opacity:0;transition:opacity .7s ease;pointer-events:none}
+.fx:is(.cta,.again,#play,[aria-pressed=true],[aria-current=page],.go,.x,.on){--fc:rgba(255,255,255,.32)}
+.fx.cta.dark{--fc:rgba(62,135,144,.4)}
+.tabs .fx[aria-pressed=true]{--fc:transparent}
+@media (hover:hover){.fx:hover:after{opacity:1}}
+.fx:focus-visible:after{opacity:1}
+.fx:active{scale:.98}
+@media (prefers-reduced-motion:reduce){.fx,.fx:after{transition:none!important}}

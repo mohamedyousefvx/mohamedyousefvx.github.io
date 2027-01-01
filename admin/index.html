@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com data: blob:; connect-src 'self' https://api.github.com https://wsrv.nl; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard | Mohamed Yousef</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="../assets/fx.css">
+</head>
+<body>
+<i class="glow a" aria-hidden="true"></i><i class="glow b" aria-hidden="true"></i>
+<main id="login" class="login glass">
+  <img src="../assets/logo.svg" alt="" width="72" height="72">
+  <h1>Dashboard</h1>
+  <form id="lf">
+    <label>GitHub account<input id="owner" autocomplete="off" spellcheck="false" required></label>
+    <label>Repository<input id="repo" autocomplete="off" spellcheck="false" required></label>
+    <label>Access token<input id="token" type="password" autocomplete="off" placeholder="github_pat_..." required></label>
+    <label class="check"><input type="checkbox" id="keep"> Keep me signed in on this device</label>
+    <p class="err" id="lerr" role="alert" hidden></p>
+    <button class="go">Sign in</button>
+  </form>
+  <button type="button" class="link" id="demo">Try it without signing in</button>
+  <details><summary>How to get a token</summary>
+    <ol><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>.</li><li>Repository access: Only select repositories, then pick the website's repository.</li><li>Permissions: Contents, Read and write.</li><li>Generate it, copy it, and paste it here. Never share it with anyone.</li></ol>
+  </details>
+</main>
+
+<div id="app" hidden>
+  <aside class="glass">
+    <div class="logo"><img src="../assets/logo.svg" alt="" width="42" height="42">Dashboard</div>
+    <nav aria-label="Dashboard"><button data-v="projects" aria-current="page">Projects</button><button data-v="show">What appears where</button><button data-v="text">Website text</button><button data-v="contacts">Contacts</button><button data-v="about">About me</button><button data-v="clients">Clients</button><button data-v="categories">Categories</button><button data-v="backup">Backup and undo</button><button data-v="help" lang="ar" dir="rtl">الشرح بالعربي</button><a href="../index.html" target="_blank">View website</a><button id="out">Sign out</button></nav>
+  </aside>
+  <div class="body" id="body">
+    <p class="note" id="demonote" hidden>Demo mode. Try anything, nothing gets saved.</p>
+    <section id="v-projects" class="split">
+      <div class="glass box list">
+        <div class="lh"><h1>Projects</h1><button class="go sm" id="new">New project</button></div>
+        <div class="chips" id="fsec"></div>
+        <input id="q" type="search" placeholder="Search by name" aria-label="Search projects">
+        <div id="rows"></div>
+      </div>
+      <form class="glass box ed" id="ed">
+        <h2 id="edh">New project</h2>
+        <label>YouTube link<input id="f-url" placeholder="Paste the video link" required></label>
+        <div class="prev"><div class="cov" id="cov"><div id="pic"></div><i class="veil"></i><span class="cap"><u></u><b><span></span><span class="lit2"></span></b><em id="pc"></em></span></div><p>This is the cover on the website. Hover it to see it light up.</p></div>
+        <label>Title<input id="f-title" required maxlength="90" dir="auto"></label>
+        <label>Text on the cover<textarea id="f-cover" rows="2" maxlength="70" dir="auto" placeholder="Empty: the title is used. Press Enter for a new line."></textarea></label>
+        <label>Description<textarea id="f-desc" rows="3" maxlength="240" dir="auto" placeholder="What did you do in this video?"></textarea></label>
+        <fieldset><legend>Type of work</legend><div class="big" id="f-sec"></div></fieldset>
+        <fieldset><legend>Category</legend><div class="chips" id="f-cat"></div></fieldset>
+        <fieldset><legend>Shape</legend><div class="chips" id="f-fmt"></div></fieldset>
+        <fieldset><legend>The part made with AI (leave empty if none)</legend><div class="aif"><input id="f-aiw" aria-label="What was made with AI" placeholder="What? e.g. Background" maxlength="40" dir="auto"><input id="f-aia" aria-label="AI part starts at" placeholder="From 0:12" inputmode="numeric"><input id="f-aib" aria-label="AI part ends at" placeholder="To 0:18" inputmode="numeric"></div></fieldset>
+        <label class="check"><input type="checkbox" id="f-draft"> Hide it from the website for now</label>
+        <label class="file">Cover image (optional)<input type="file" id="f-img" accept="image/*"></label>
+        <button class="go wide" id="save"><span>Publish to website</span></button>
+        <div class="two"><button type="button" class="link" id="cancel" hidden>Cancel</button><button type="button" class="link" id="del" hidden>Delete project</button></div>
+      </form>
+    </section>
+    <section id="v-show" class="glass box one" hidden>
+      <h1>What appears where</h1>
+      <div class="chips" id="shtabs"></div>
+      <p id="shp"></p>
+      <div class="chips" id="shsec"></div>
+      <div id="shbody"></div>
+      <div class="bar"><button class="go" id="saveshow">Save choices</button><span class="un" id="shun" hidden>You have changes that are not saved</span></div>
+    </section>
+    <section id="v-text" class="glass box one" hidden>
+      <h1>Website text</h1>
+      <input id="tq" type="search" placeholder="Search for any word on the website" aria-label="Search the website text">
+      <div class="chips" id="tpages"></div>
+      <div id="tgroups"></div>
+      <div class="bar"><button class="go" id="savetext">Save text</button><span class="un" id="tun" hidden>You have changes that are not saved</span></div>
+    </section>
+    <section id="v-categories" class="glass box one" hidden><h1>Categories</h1><div id="cats"></div><button class="go" id="savecats">Save categories</button></section>
+    <section id="v-about" class="glass box one" hidden><h1>About me</h1><label>Headline<input id="a-title"></label><label>Text<textarea id="a-text" rows="6"></textarea></label><label>Working since (the website counts the years by itself)<input id="a-since" type="month"></label><label class="check"><input type="checkbox" id="s-about"> Show the About me section</label><label class="check"><input type="checkbox" id="s-skills"> Show the "Try what I do" section</label><button class="go" id="saveabout">Save</button></section>
+    <section id="v-contacts" class="glass box one" hidden><h1>Contacts</h1><p>Leave a box empty and its button disappears from the website.</p><div id="cons"></div><h2>Other links</h2><div id="more"></div><button type="button" class="link" id="addmore">Add another link</button><button class="go" id="savecons">Save contacts</button></section>
+    <section id="v-clients" class="glass box one" hidden><h1>Clients</h1><p>The "Worked with" section appears on the website once you add the first client.</p><div id="clis"></div><button type="button" class="link" id="addcli">Add a client</button><button class="go" id="saveclis">Save clients</button></section>
+    <section id="v-backup" class="glass box one" hidden>
+      <h1>Backup and undo</h1>
+      <h2>Go back to an earlier version</h2><p>Every save is kept. Pick a moment and the website returns to it.</p><div id="vers"></div>
+      <h2>Keep a copy</h2><p>One file with all your text, projects and links. Your videos stay on YouTube.</p>
+      <div class="two l"><button type="button" class="go sm" id="down">Download a copy</button><label class="file">Bring back a copy<input type="file" id="up" accept="application/json,.json"></label></div>
+    </section>
+    <section id="v-help" class="glass box one help" lang="ar" dir="rtl" hidden>
+      <h1>إزاي تعدّل موقعك لوحدك</h1>
+      <h2>تضيف فيديو</h2><p>ارفعه على YouTube الأول، وبعدين افتح Projects وحط اللينك. اختار نوع الشغل والقسم، واكتب الاسم، ودوس Publish to website.</p>
+      <h2>تختار الفيديوهات اللي تظهر</h2><p>افتح What appears where. فيها 3 حاجات: ترتيب الفيديوهات وإظهارها أو إخفاؤها، والصور اللي بتطلع من كل فولدر، والصور اللي الموقع بيبدأ بيها. دوس Save choices لما تخلص.</p>
+      <h2>تغيّر أي كلام في الموقع</h2><p>افتح Website text وابحث عن الكلمة، أو اختار الصفحة. المعاينة بتتغير وإنت بتكتب، والموقع نفسه ما بيتغيرش غير لما تدوس Save text.</p>
+      <h2>تغيّر رقم أو لينك</h2><p>افتح Contacts. لو سبت خانة فاضية، الزرار بتاعها بيختفي من الموقع. ولو عايز لينك مش موجود دوس Add another link.</p>
+      <h2>تبعت فيديو لعميل</h2><p>من الموقع نفسه دوس على علامة اللينك اللي فوق الفيديو. اللي هيفتح اللينك هيدخل على موقعك والفيديو يشتغل جواه.</p>
+      <h2>طلبات العملاء</h2><p>العميل بيختار الفيديوهات بعلامة + ويبعتلك رسالة على WhatsApp أو Email فيها لينك الـ PDF. افتح اللينك ودوس Download the PDF.</p>
+      <h2>غلطت في حاجة</h2><p>افتح Backup and undo وارجع لأي نسخة قبل الغلطة.</p>
+      <h2>الموقع ما اتغيرش بعد الحفظ</h2><p>استنى دقيقتين واعمل Refresh. GitHub بياخد وقت لحد ما ينزّل التعديل.</p>
+      <h2>الداشبورد رفضت تدخّلك</h2><p>غالبًا الـ token انتهى. اعمل واحد جديد من الخطوات اللي تحت زرار Sign in، وامسح القديم من GitHub. ما تبعتش الـ token لأي حد.</p>
+      <h2>محتاج إيه عشان يفضل شغال</h2><p>حساب GitHub بس، ومجاني. الموقع والداشبورد مش مربوطين بأي اشتراك تاني.</p>
+    </section>
+  </div>
+  <div class="glass pv" id="pv" hidden>
+    <div class="pvh"><b>Preview</b><div class="chips"><button type="button" data-w="390" aria-pressed="true">Phone</button><button type="button" data-w="1280" aria-pressed="false">Computer</button></div></div>
+    <div class="pvb" id="pvb"></div>
+  </div>
+</div>
+<button type="button" class="go pvt" id="pvt" hidden>See preview</button>
+<p id="toast" role="status" hidden></p>
+<script src="fields.js"></script>
+<script src="admin.js"></script>
+<script src="../assets/fx.js"></script>
+</body>
+</html>

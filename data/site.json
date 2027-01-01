@@ -1,0 +1,999 @@
+{
+ "sections": {
+  "video": {
+   "label": "Video Editing",
+   "categories": [
+    {
+     "id": "brand",
+     "label": "Personal Branding"
+    },
+    {
+     "id": "color",
+     "label": "Color Grading"
+    },
+    {
+     "id": "podcast",
+     "label": "Podcast"
+    },
+    {
+     "id": "promo",
+     "label": "Promo"
+    }
+   ]
+  },
+  "motion": {
+   "label": "Motion Graphics",
+   "categories": [
+    {
+     "id": "logo",
+     "label": "Logo Animation"
+    },
+    {
+     "id": "promo",
+     "label": "Promo"
+    }
+   ]
+  }
+ },
+ "projects": [
+  {
+   "id": "Tu4_A2wopR4",
+   "youtube": "Tu4_A2wopR4",
+   "title": "Strawberry Cream Matcha",
+   "description": "Motion graphics on a special drink, so you can almost taste it.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/Tu4_A2wopR4.webp"
+  },
+  {
+   "id": "1cbTfmaClNM",
+   "youtube": "1cbTfmaClNM",
+   "title": "Koka Coffee Shop, Before & After",
+   "description": "Grading 4K raw footage for a coffee shop.",
+   "section": "video",
+   "category": "color",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/1cbTfmaClNM.webp"
+  },
+  {
+   "id": "cXQw1fm4q4k",
+   "youtube": "cXQw1fm4q4k",
+   "title": "3D Shooting",
+   "description": "Chroma removed, then a full room built in 3D for smooth animation and 3D elements.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/cXQw1fm4q4k.webp"
+  },
+  {
+   "id": "dhMqki8jFhQ",
+   "youtube": "dhMqki8jFhQ",
+   "title": "How Many Days Is a Million Seconds?",
+   "description": "A storytelling style in motion graphics.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/dhMqki8jFhQ.webp"
+  },
+  {
+   "id": "0fwbmgR9NW4",
+   "youtube": "0fwbmgR9NW4",
+   "title": "Trade 9 Mobile Store",
+   "description": "AI and motion graphics, used to make an impact.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/0fwbmgR9NW4.webp"
+  },
+  {
+   "id": "SJXk4T8e3BE",
+   "youtube": "SJXk4T8e3BE",
+   "title": "Huffaz Logo",
+   "description": "The book icon first, then the pen as an arrow, lighting up what teaching means.",
+   "section": "motion",
+   "category": "logo",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/SJXk4T8e3BE.webp"
+  },
+  {
+   "id": "KIhPuBRUa28",
+   "youtube": "KIhPuBRUa28",
+   "title": "Fashion Ad Color Grade",
+   "description": "Grading raw material to keep every detail of the image.",
+   "section": "video",
+   "category": "color",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/KIhPuBRUa28.webp"
+  },
+  {
+   "id": "2BjAethdaac",
+   "youtube": "2BjAethdaac",
+   "title": "Athr Podcast",
+   "description": "Podcast editing and color grading, with sound design and motion graphics.",
+   "section": "video",
+   "category": "podcast",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/2BjAethdaac.webp"
+  },
+  {
+   "id": "NszzKQ-rObI",
+   "youtube": "NszzKQ-rObI",
+   "title": "NOQTA Logo",
+   "description": "Make the motion talk.",
+   "section": "motion",
+   "category": "logo",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/NszzKQ-rObI.webp"
+  },
+  {
+   "id": "vN5LNhzC-u0",
+   "youtube": "vN5LNhzC-u0",
+   "title": "Piu Bella North Coast",
+   "description": "A promo cut from drone footage for Piu Bella village.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/vN5LNhzC-u0.webp"
+  },
+  {
+   "id": "Sm5YVOK-WQo",
+   "youtube": "Sm5YVOK-WQo",
+   "title": "Podcast Sponsor #1",
+   "description": "A sponsor ad animated in a collage style.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/Sm5YVOK-WQo.webp"
+  },
+  {
+   "id": "uDUuwNYxqDk",
+   "youtube": "uDUuwNYxqDk",
+   "title": "Botox Injection",
+   "description": "Chroma removal, 3D elements and motion graphics.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/uDUuwNYxqDk.webp"
+  },
+  {
+   "id": "HFLxbfY4I5M",
+   "youtube": "HFLxbfY4I5M",
+   "title": "Rise Media Production Logo",
+   "description": "Animating the logo of Rise Media Production.",
+   "section": "motion",
+   "category": "logo",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/HFLxbfY4I5M.webp"
+  },
+  {
+   "id": "YKfAljOzkP4",
+   "youtube": "YKfAljOzkP4",
+   "title": "Dental Clinic, Before & After",
+   "description": "Motion graphics, 3D and color for the dental field.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/YKfAljOzkP4.webp"
+  },
+  {
+   "id": "ioul-5d-hq4",
+   "youtube": "ioul-5d-hq4",
+   "title": "من ربك؟",
+   "description": "A full podcast package: intro, sponsor, lower thirds and transitions.",
+   "section": "video",
+   "category": "podcast",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/ioul-5d-hq4.webp"
+  },
+  {
+   "id": "U776NlVJ2_A",
+   "youtube": "U776NlVJ2_A",
+   "title": "CIBS Motion Graphics Ad",
+   "description": "An animation style made to fit the brand identity.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/U776NlVJ2_A.webp"
+  },
+  {
+   "id": "iWiwd_UbL2M",
+   "youtube": "iWiwd_UbL2M",
+   "title": "Chroma & Color Grading",
+   "description": "The process of grading and chroma removal, with a studio setup that suits the client.",
+   "section": "video",
+   "category": "color",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/iWiwd_UbL2M.webp"
+  },
+  {
+   "id": "CcIxEPAq6i0",
+   "youtube": "CcIxEPAq6i0",
+   "title": "Benaat Promo",
+   "description": "A course promo edited with motion graphics and AI.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/CcIxEPAq6i0.webp"
+  },
+  {
+   "id": "HE1f2L_d2v8",
+   "youtube": "HE1f2L_d2v8",
+   "title": "Veneers",
+   "description": "Text animation and motion graphics.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/HE1f2L_d2v8.webp"
+  },
+  {
+   "id": "A12uZT_Ho3Q",
+   "youtube": "A12uZT_Ho3Q",
+   "title": "Notre Dame Location Reveal",
+   "description": "Revealing the University of Notre Dame campus in Jerusalem, Palestine.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/A12uZT_Ho3Q.webp"
+  },
+  {
+   "id": "MxCs75dtXLc",
+   "youtube": "MxCs75dtXLc",
+   "title": "Broken Teeth",
+   "description": "Motion graphics and 3D elements that hit the point.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/MxCs75dtXLc.webp"
+  },
+  {
+   "id": "mVORgAR7nXc",
+   "youtube": "mVORgAR7nXc",
+   "title": "Outro & Logo Animation",
+   "description": "An outro made to match a media production agency's identity.",
+   "section": "motion",
+   "category": "logo",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/mVORgAR7nXc.webp"
+  },
+  {
+   "id": "_bQNZWUzCNU",
+   "youtube": "_bQNZWUzCNU",
+   "title": "مجلس إدارة التسويق",
+   "description": "Podcast editing and color grading, with sound design and motion graphics.",
+   "section": "video",
+   "category": "podcast",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/_bQNZWUzCNU.webp"
+  },
+  {
+   "id": "RB9qK4iaK9U",
+   "youtube": "RB9qK4iaK9U",
+   "title": "Website Promo",
+   "description": "A motion graphics promo for an educational website.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published",
+   "thumb": "assets/thumbs/RB9qK4iaK9U.webp"
+  },
+  {
+   "id": "r_GprgLHWEY",
+   "youtube": "r_GprgLHWEY",
+   "title": "Marketing Mindset for Founders, Day 1",
+   "description": "Live editing from the course: a promo that works without any music.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/r_GprgLHWEY.webp"
+  },
+  {
+   "id": "dug5pxCy_Pk",
+   "youtube": "dug5pxCy_Pk",
+   "title": "Color Grading",
+   "description": "Bringing life to scenes through color.",
+   "section": "video",
+   "category": "color",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/dug5pxCy_Pk.webp"
+  },
+  {
+   "id": "n_AZL0uMRW0",
+   "youtube": "n_AZL0uMRW0",
+   "title": "Mind Clinic Color Grading",
+   "description": "General, wall and skin color.",
+   "section": "video",
+   "category": "color",
+   "format": "vertical",
+   "status": "published",
+   "thumb": "assets/thumbs/n_AZL0uMRW0.webp"
+  },
+  {
+   "id": "vvRiyruJVf0",
+   "youtube": "vvRiyruJVf0",
+   "title": "Digital Smile",
+   "description": "Motion graphics and AI.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "mi2P4JBd3nc",
+   "youtube": "mi2P4JBd3nc",
+   "title": "Fast-Paced Promo",
+   "description": "A fast-paced promotional video with motion graphics.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "G4XWqqr3fQo",
+   "youtube": "G4XWqqr3fQo",
+   "title": "How To Buy a Car",
+   "description": "Chroma removed, motion graphics and 3D elements added.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "UMuKO8ZF_00",
+   "youtube": "UMuKO8ZF_00",
+   "title": "Adam Pre College",
+   "description": "A promotional video for Adam Pre College.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "btxuqqsQByM",
+   "youtube": "btxuqqsQByM",
+   "title": "Podcast Reel",
+   "description": "A podcast moment turned into a reel with motion graphics.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "6hxPLqaJv-k",
+   "youtube": "6hxPLqaJv-k",
+   "title": "Real Estate",
+   "description": "Motion graphics and editing that built an identity for a client who had no brand color.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "1Hu77bfvzRE",
+   "youtube": "1Hu77bfvzRE",
+   "title": "Fast-Paced Promo #2",
+   "description": "A fast-paced promotional video with motion graphics.",
+   "section": "video",
+   "category": "brand",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "Vmv6KbarD44",
+   "youtube": "Vmv6KbarD44",
+   "title": "Personal Branding Reel",
+   "description": "A storytelling reel for a real estate marketer.",
+   "section": "video",
+   "category": "brand",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "LYVYhhuj7UI",
+   "youtube": "LYVYhhuj7UI",
+   "title": "Before & After Showcase",
+   "description": "A software reel, with graphics that get straight to the point.",
+   "section": "video",
+   "category": "brand",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "6fT_pBBo9eE",
+   "youtube": "6fT_pBBo9eE",
+   "title": "Athr Podcast Color Grading",
+   "description": "Color grading for long-form podcast content.",
+   "section": "video",
+   "category": "color",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "x8u5f4VJjNM",
+   "youtube": "x8u5f4VJjNM",
+   "title": "مع أبي بودكاست",
+   "description": "Podcast editing and color grading, with sound design and motion graphics.",
+   "section": "video",
+   "category": "podcast",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "7kSXpe0OlSc",
+   "youtube": "7kSXpe0OlSc",
+   "title": "Mamdouh Nasrallah",
+   "description": "Podcast editing and color grading.",
+   "section": "video",
+   "category": "podcast",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "j4DRBVb-xoI",
+   "youtube": "j4DRBVb-xoI",
+   "title": "Podcast VFX",
+   "description": "A breakdown of the VFX used in the podcast.",
+   "section": "video",
+   "category": "podcast",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "BYjifQeRrr4",
+   "youtube": "BYjifQeRrr4",
+   "title": "Fast-Paced Event Promo",
+   "description": "Rush editing with multiple fast cuts and transitions.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "jp0IzzMop5I",
+   "youtube": "jp0IzzMop5I",
+   "title": "Marketing Mindset",
+   "description": "A funny, fast and trendy way to edit a course.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "re_N5xaPFe0",
+   "youtube": "re_N5xaPFe0",
+   "title": "3 Events, Same Day",
+   "description": "Three events, all edited on the same day.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "tBhRrQU40YA",
+   "youtube": "tBhRrQU40YA",
+   "title": "7 Steps Course Promo",
+   "description": "A promo cut to pull people into the course.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "nE2z-Fvij00",
+   "youtube": "nE2z-Fvij00",
+   "title": "Drink Making",
+   "description": "Dissolving shots with a sound-effects style.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "-iA07peyPyU",
+   "youtube": "-iA07peyPyU",
+   "title": "Dental Clinic ASMR",
+   "description": "An ASMR promo for a dental clinic.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "9Ts4As0vCEU",
+   "youtube": "9Ts4As0vCEU",
+   "title": "Two Teams, Two Courses",
+   "description": "Editing on site for two courses on the same day.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "QMDAVxDsLRI",
+   "youtube": "QMDAVxDsLRI",
+   "title": "UI UX League",
+   "description": "Editing a big competition day.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "CiwYDOwctO4",
+   "youtube": "CiwYDOwctO4",
+   "title": "Koka Coffee Shop",
+   "description": "The final promo, after grading.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "evBqbdzBQUA",
+   "youtube": "evBqbdzBQUA",
+   "title": "7 Steps Course, Behind the Scenes",
+   "description": "The effort behind the day.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "keo9nImzoNI",
+   "youtube": "keo9nImzoNI",
+   "title": "Two Events, Two Locations",
+   "description": "Two sites, edited on the same day.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "IaUYSnTXBJU",
+   "youtube": "IaUYSnTXBJU",
+   "title": "Soly Vie Compound, Green Nature",
+   "description": "Imagining the green side of an upcoming compound.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "CdoA-24qO7M",
+   "youtube": "CdoA-24qO7M",
+   "title": "Soly Vie Compound, Services",
+   "description": "Showing a project before it opens.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "K-XKikXreNI",
+   "youtube": "K-XKikXreNI",
+   "title": "DPC",
+   "description": "On-site editing for a digital product community.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "p7J588_F55w",
+   "youtube": "p7J588_F55w",
+   "title": "Piu Bella North Coast #2",
+   "description": "A promo made with tricks and love.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "7hDOZPITdJc",
+   "youtube": "7hDOZPITdJc",
+   "title": "Shark In Event",
+   "description": "The activities and special talks of the event.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "Aav2rAyv-hY",
+   "youtube": "Aav2rAyv-hY",
+   "title": "Stop Motion",
+   "description": "A stop motion edit.",
+   "section": "video",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "ZPxOv0NfCyw",
+   "youtube": "ZPxOv0NfCyw",
+   "title": "Polar Cafe Delivery",
+   "description": "Motion graphics for a cafe's delivery service.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "q0dCnwnEJEs",
+   "youtube": "q0dCnwnEJEs",
+   "title": "Map Motion Graphic",
+   "description": "A map animation that explains a military plan and its damages.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "-KLLnVvC46I",
+   "youtube": "-KLLnVvC46I",
+   "title": "Bareeq Media Launch",
+   "description": "A new motion style for Bareeq Media Production's launch reel.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "I8L_zTgW8ro",
+   "youtube": "I8L_zTgW8ro",
+   "title": "Hand Wash Ad",
+   "description": "One product, shown in all its types.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "hRy3CbDVebM",
+   "youtube": "hRy3CbDVebM",
+   "title": "Laundry Gel Ad",
+   "description": "A product ad for laundry gel.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "DRVnR5dEFs4",
+   "youtube": "DRVnR5dEFs4",
+   "title": "HydraFacial Cleaning",
+   "description": "An ad for Doctor Life Clinic.",
+   "section": "motion",
+   "category": "promo",
+   "format": "square",
+   "status": "published"
+  },
+  {
+   "id": "Yy13s-oGxZI",
+   "youtube": "Yy13s-oGxZI",
+   "title": "Nursery School Ad",
+   "description": "A two-minute ad made for parents.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "pH5yyDD5BUY",
+   "youtube": "pH5yyDD5BUY",
+   "title": "Podcast Sponsor #2",
+   "description": "A sponsor ad in motion graphics.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "-cPwmFtXu9k",
+   "youtube": "-cPwmFtXu9k",
+   "title": "Dental Change",
+   "description": "A change in the teeth, explained with a scanning effect.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "L-8esEBt0BM",
+   "youtube": "L-8esEBt0BM",
+   "title": "Casper Cart Ad",
+   "description": "A product ad built around a cart.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "FLq13x0a1Ho",
+   "youtube": "FLq13x0a1Ho",
+   "title": "Teacher Ad",
+   "description": "A booking ad for a teacher.",
+   "section": "motion",
+   "category": "promo",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "v5MuL2apv-0",
+   "youtube": "v5MuL2apv-0",
+   "title": "Implant Study",
+   "description": "An implant and orthodontic plan for an advanced case.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "WrKygHd0vW4",
+   "youtube": "WrKygHd0vW4",
+   "title": "Veneers in Motion",
+   "description": "The veneer style in motion graphics.",
+   "section": "motion",
+   "category": "promo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "L7wa5kRl3TI",
+   "youtube": "L7wa5kRl3TI",
+   "title": "Skin Medical Cleaning",
+   "description": "An ad for Doctor Life Clinic.",
+   "section": "motion",
+   "category": "promo",
+   "format": "square",
+   "status": "published"
+  },
+  {
+   "id": "18JXxQSOW3Q",
+   "youtube": "18JXxQSOW3Q",
+   "title": "Podcast Logo",
+   "description": "The point of the podcast, made clear with motion.",
+   "section": "motion",
+   "category": "logo",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "mEC9NNFDI5M",
+   "youtube": "mEC9NNFDI5M",
+   "title": "ing Company Logo",
+   "description": "Built from the logo's own components.",
+   "section": "motion",
+   "category": "logo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "s3UcrQvyA0o",
+   "youtube": "s3UcrQvyA0o",
+   "title": "My Logo",
+   "description": "My own identity: crafting viral visions.",
+   "section": "motion",
+   "category": "logo",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "Eetes5d4Qt0",
+   "youtube": "Eetes5d4Qt0",
+   "title": "VIRAL Agency Logo",
+   "description": "Content that flies and goes viral.",
+   "section": "motion",
+   "category": "logo",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "Odt0dQw5T44",
+   "youtube": "Odt0dQw5T44",
+   "title": "Social Media Program Logo",
+   "description": "A logo animation for a program's reels.",
+   "section": "motion",
+   "category": "logo",
+   "format": "vertical",
+   "status": "published"
+  },
+  {
+   "id": "HIqeov--6PM",
+   "youtube": "HIqeov--6PM",
+   "title": "Fashion Brand Logo",
+   "description": "Make the motion talk.",
+   "section": "motion",
+   "category": "logo",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "l-gzlN7YuSI",
+   "youtube": "l-gzlN7YuSI",
+   "title": "AWJ Logo",
+   "description": "Make the motion talk.",
+   "section": "motion",
+   "category": "logo",
+   "format": "wide",
+   "status": "published"
+  },
+  {
+   "id": "tT5UNA9a7ew",
+   "youtube": "tT5UNA9a7ew",
+   "title": "Dental Doctor Logo",
+   "description": "An outro that makes your videos yours.",
+   "section": "motion",
+   "category": "logo",
+   "format": "vertical",
+   "status": "published"
+  }
+ ],
+ "about": {
+  "title": "I create content that sticks",
+  "text": "I specialize in visually compelling content, whether it's motion graphics, animation, or detailed video edits. I work with brands to produce content that aligns with their vision, while staying true to my values of creativity and ethical content creation.",
+  "since": "2023-04"
+ },
+ "clients": [],
+ "contacts": {
+  "whatsapp": "201508284313",
+  "email": "mohamed.y.elmokadem@gmail.com",
+  "instagram": "https://www.instagram.com/mohamed.yousefvx",
+  "youtube": "https://www.youtube.com/@mohamedyousefvx",
+  "behance": "https://www.behance.net/mohamedyousef98",
+  "linkedin": "https://www.linkedin.com/in/mohamedyousefvx",
+  "facebook": "https://www.facebook.com/mohamedgraphixpert",
+  "more": []
+ },
+ "text": {
+  "hero.l1": "Crafting Viral Visions,",
+  "hero.l2": "One Frame At A Time",
+  "hero.p": "I'm Mohamed Yousef. I edit video and design motion graphics, with a touch of AI for the shots a camera can't get.",
+  "hero.cta": "See my work",
+  "brand": "Mohamed Yousef",
+  "nav.home": "Home",
+  "nav.skills": "Skills",
+  "nav.work": "Work",
+  "nav.about": "About",
+  "nav.contact": "Contact",
+  "word.edit": "EDIT",
+  "word.motion": "MOTION",
+  "tl.raw": "Raw",
+  "tl.edit": "Video Editing",
+  "tl.edits": "Edit",
+  "tl.motion": "Motion Graphics",
+  "tl.motions": "Motion",
+  "tl.ai": "AI",
+  "pan.color": "Color",
+  "pan.graph": "Speed graph",
+  "pan.prompt": "Prompt",
+  "pan.typed": "Melt the pieces into one solid logo. Surround it with a world of light.",
+  "sk.h": "Try what I do",
+  "sk1.h": "Video Editing",
+  "sk1.p": "Cut, color, sound and rhythm. From reels and personal branding to full podcasts.",
+  "cut.0": "Grab the razor: cut on both sides of a boring clip.",
+  "cut.1": "Good cut. Now the other side.",
+  "cut.2": "Gone. Now press Join to close the gap.",
+  "cut.3": "Smooth. One more boring clip to go.",
+  "cut.4": "That is an edit: only the good parts stay.",
+  "cut.join": "Join",
+  "cut.again": "Cut it again",
+  "sk2.h": "Motion Graphics",
+  "sk2.p": "Logo animation, promos and explainers. The feeling of a move lives in its curve.",
+  "sk2.t": "Pull the two handles, then watch how the logo moves.",
+  "sk3.h": "AI",
+  "sk3.p": "AI takes the slow steps, so your video reaches you sooner. The story and the final touches stay in my hands.",
+  "sk3.t": "Drag the delivery line and see the time shrink.",
+  "ai.off": "Without AI",
+  "ai.on": "With AI",
+  "ai.s0": "Story",
+  "ai.s1": "Cutting silence",
+  "ai.s2": "Captions",
+  "ai.s3": "Masking",
+  "ai.s4": "Extra shots",
+  "ai.s5": "Final touches",
+  "ai.due": "Delivery",
+  "ai.saved": "Time saved",
+  "wk.h": "Work",
+  "lap.name": "Mohamed Yousef",
+  "lap.m1": "File",
+  "lap.m2": "Edit",
+  "lap.m3": "View",
+  "lap.h": "What do you want to watch?",
+  "lap.p": "Open a folder",
+  "lap.contact": "Contact me",
+  "lap.about": "About me",
+  "win.back": "Back to website",
+  "win.backs": "Back",
+  "win.all": "Everything",
+  "win.allc": "All",
+  "win.one": "video",
+  "win.many": "videos",
+  "win.more": "Show more",
+  "ab.years": "{n}+ years",
+  "ab.near": "Nearly {n} years",
+  "ab.yt": "of video editing and motion design",
+  "ab.count": "{n} projects",
+  "ab.ct": "you can watch on this page",
+  "cl.h": "Worked with",
+  "ct.h": "Ready to make your content unforgettable?",
+  "ct.wa": "WhatsApp",
+  "ct.em": "Email me",
+  "seo.title": "Mohamed Yousef | Video Editor & Motion Graphics Designer",
+  "seo.desc": "Mohamed Yousef, video editor and motion graphics designer. Crafting Viral Visions, One Frame At A Time.",
+  "or.copy": "Copy link",
+  "or.copied": "Link copied",
+  "or.add": "Add to references",
+  "or.added": "Added",
+  "or.one": "1 reference",
+  "or.many": "{n} references",
+  "or.send": "Send to Mohamed",
+  "or.h": "Your references",
+  "or.p": "Tell me what you like in each one, and I will get them as a PDF.",
+  "or.note": "What do you like here? (optional)",
+  "or.name": "Your name",
+  "or.type": "What do you need?",
+  "or.both": "Both",
+  "or.when": "When do you need it? (optional)",
+  "or.msg": "Anything else? (optional)",
+  "or.make": "Make my PDF",
+  "or.ready": "Your PDF is ready",
+  "or.hint": "Choose how to send it. The message opens ready, with the PDF link inside.",
+  "or.wa": "Send on WhatsApp",
+  "or.em": "Send by email",
+  "or.share": "Share the PDF file",
+  "or.dl": "Download the PDF",
+  "or.back": "Edit my references",
+  "or.hi": "Hi Mohamed, I picked these references from your website:",
+  "pdf.t": "References",
+  "pdf.open": "Open this order on the website",
+  "or.clear": "Clear all",
+  "or.cleared": "All cleared",
+  "or.undo": "Undo"
+ },
+ "hide": [],
+ "folders": {
+  "video": [
+   "Tu4_A2wopR4",
+   "KIhPuBRUa28",
+   "cXQw1fm4q4k"
+  ],
+  "motion": [
+   "SJXk4T8e3BE",
+   "dhMqki8jFhQ",
+   "2BjAethdaac"
+  ]
+ },
+ "opening": [
+  "vN5LNhzC-u0",
+  "Tu4_A2wopR4",
+  "dhMqki8jFhQ",
+  "cXQw1fm4q4k",
+  "KIhPuBRUa28"
+ ]
+}
