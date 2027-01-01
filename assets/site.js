@@ -439,53 +439,55 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
 
 /* the laptop is the way into the work: it turns around once, asks the visitor to pick a folder, then the camera goes through its screen */
 {
-  const scene = $('.lapscene'), lap = $('#lap'), spin = $('.spin', lap), scr = $('.scr', lap), ui = $('.ui', lap), os = $('#os'), osd = $('.osd', os), win = $('.win', os), body = $('#wbody'), bar = $('#tabs'), folds = $$('.fold', ui), marks = $$('.mk', scr), lid = $('.lid', lap);
+  const scene = $('.lapscene'), lap = $('#lap'), spin = $('.spin', lap), scr = $('.scr', lap), ui = $('.desk', scene), os = $('#os'), win = $('.win', os), body = $('#wbody'), bar = $('#tabs'), folds = $$('.fold', ui), marks = $$('.mk', scr), lid = $('.lid', lap);
   const A = 'rotateX(-7deg) rotateY(-168deg)', B = 'rotateX(-11deg) rotateY(0deg)', PUSH = bez(.62, 0, .16, 1), wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
-  let started = false, usable = false, vis = false, id = 0, last = 0, clock = 0, hx = 0, hy = 0, tx = 0, ty = 0, state = 'out', cam = null, from = null, pushed = false;
-  const copy = ui.cloneNode(true); copy.setAttribute('aria-hidden', true); $$('button,a', copy).forEach(b => b.tabIndex = -1); osd.append(copy);
+  let turning = false, started = false, usable = false, vis = false, id = 0, last = 0, clock = 0, hx = 0, hy = 0, tx = 0, ty = 0, state = 'out', cam = null, from = null, pushed = false;
   const tell = () => $$('.clock').forEach(e => e.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })); tell(); setInterval(tell, 20000);
-  const tilt = flat => `translateY(${Math.sin(clock * 1.2) * 4 * (1 - flat)}px) rotateX(${-hy * 2.5 * (1 - flat) + 7 * flat}deg) rotateY(${hx * 6 * (1 - flat)}deg)`, hinge = flat => `rotateX(${-13 + 17 * flat}deg)`, pose = (flat = 0) => lap.style.transform = tilt(flat);
-  const run = n => { id = 0; if (!vis || state !== 'out' || !fine) { last = 0; if (state === 'out') pose(); return; } clock += last ? Math.min(.05, (n - last) / 1000) : 0; last = n; hx = lerp(hx, tx, .07); hy = lerp(hy, ty, .07); pose(); id = requestAnimationFrame(run); };
+  /* The desktop is its own flat sheet, not a part of the 3D laptop: the same turns are written on it, so it lies exactly on the screen and the browser never has to rebuild it while the laptop moves */
+  let LW = 1, LH = 1, LB = 0, K = 1; const rad = flat => ({ y: Math.sin(clock * 1.2) * 4 * (1 - flat), rx: -hy * 2.5 * (1 - flat) + 7 * flat, ry: hx * 6 * (1 - flat), lid: -13 + 17 * flat, sx: -11, sy: 0, z: 1 });
+  const lapT = v => `translateY(${v.y}px) rotateX(${v.rx}deg) rotateY(${v.ry}deg)`, hinge = v => `rotateX(${v.lid}deg)`, spinT = v => `rotateX(${v.sx}deg) rotateY(${v.sy}deg)`;
+  const deskT = v => { const x = LW / 2, b = LB; return `translate(${x}px,${LH / 2}px) scale(${v.z}) ${lapT(v)} translate(0px,${LH * .1}px) ${spinT(v)} translate(0px,${LH * .4}px) ${hinge(v)} translate3d(${b - x}px,${b - LH}px,${LW * .017 * .32 + .05}px) scale(${K})`; };
+  const wear = v => { lap.style.transform = lapT(v); ui.style.transform = deskT(v); }, pose = (flat = 0) => wear(rad(flat));
+  const run = n => { id = 0; if (!vis || state !== 'out' || !fine || turning || !started) { last = 0; if (state === 'out' && started && !turning) pose(); return; } clock += last ? Math.min(.05, (n - last) / 1000) : 0; last = n; hx = lerp(hx, tx, .07); hy = lerp(hy, ty, .07); pose(); id = requestAnimationFrame(run); };
   const wake = () => { if (vis && !id && !calm.matches) id = requestAnimationFrame(run); };
   function play() {
-    started = true; spin.animate([{ transform: A }, { transform: B }], { duration: 1350, easing: 'cubic-bezier(.55,0,.12,1)', fill: 'forwards' }); lap.animate([{ scale: .86 }, { scale: 1 }], { duration: 1500, easing: 'cubic-bezier(.32,0,0,1)', fill: 'forwards' });
+    started = true; const T = 1500, N = 120, S1 = bez(.55, 0, .12, 1), S2 = bez(.32, 0, 0, 1), F = Array.from({ length: N + 1 }, (_, i) => { const t = i / N, a = S1(clamp(t * T / 1350)); return { ...rad(0), y: 0, rx: 0, ry: 0, sx: lerp(-7, -11, a), sy: lerp(-168, 0, a), z: lerp(.86, 1, S2(t)) }; }); turning = true; clock = hx = hy = 0;
+    const go = [spin.animate(F.map(v => ({ transform: spinT(v) })), T), lap.animate(F.map(v => ({ transform: lapT(v), scale: v.z })), T), ui.animate(F.map(v => ({ transform: deskT(v), opacity: v.sy < -84 ? 0 : 1 })), T)]; ui.style.opacity = 1; spin.style.transform = B; lap.style.scale = 1; pose(); Promise.all(go.map(a => a.finished)).then(() => { turning = false; wake(); });
     folds.forEach((f, i) => f.animate([{ scale: 0, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1, opacity: 1 }], { duration: 520, delay: 760 + i * 90, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' }));
-    $('.dock', ui).animate([{ transform: 'translateY(160%)' }, { transform: 'none' }], { duration: 620, delay: 700, easing: 'cubic-bezier(.32,0,0,1)', fill: 'backwards' });
+    $('.dock', ui).animate([{ transform: 'translateY(35%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 700, easing: 'cubic-bezier(.32,0,0,1)', fill: 'backwards' });
     setTimeout(() => { usable = true; ui.classList.add('ask'); }, 1250);
   }
-  const still = () => { started = usable = true; spin.style.transform = B; lap.style.scale = 1; ui.classList.add('ask'); };
+  const still = () => { started = usable = true; spin.style.transform = B; lap.style.scale = ui.style.opacity = 1; pose(); ui.classList.add('ask'); };
 
-  /* maps the full-screen desktop onto any four corners, so it stays glued to the laptop screen while the camera moves */
-  /* the full-screen desktop keeps the exact proportions of the laptop's own screen and is cropped by the window, so the two are one picture at every moment */
+  /* There is one desktop only. It is built at full-screen size and shrunk into the laptop; opening a folder just brings the camera up to it, so there is never a second picture to swap in */
   let BW = 1, BH = 1, OX = 0, OY = 0;
   const fitDesk = b => {
-    const r = scr.clientWidth / scr.clientHeight, w = innerWidth, h = innerHeight; BW = Math.max(w, h * r); BH = BW / r; OX = (BW - w) / 2; OY = (BH - h) / 2;
-    if (BW > w * 1.4 && b?.classList.contains('fold')) OX = clamp((b.offsetLeft / scr.clientWidth) * BW - w / 2, 0, BW - w);
-    osd.style.width = BW + 'px'; osd.style.height = BH + 'px'; copy.style.setProperty('--u', parseFloat(getComputedStyle($('.fi', ui)).width) / 18 / scr.clientWidth * BW + 'px');
+    const r = scr.clientWidth / scr.clientHeight, w = innerWidth + 2, h = innerHeight + 2; BW = Math.max(w, h * r); BH = BW / r; OX = (BW - innerWidth) / 2; OY = (BH - innerHeight) / 2;
+    if (BW > w * 1.4 && b?.classList.contains('fold')) OX = clamp((b.offsetLeft / ui.offsetWidth) * BW - w / 2, 1, BW - w);
   };
+  const build = () => {
+    fitDesk(); const C = getComputedStyle(scr), sw = parseFloat(C.width) - 2 * scr.clientLeft, sh = parseFloat(C.height) - 2 * scr.clientTop, d = devicePixelRatio || 1; if (!sw) return; const W = Math.ceil(Math.max(sw, Math.min(BW * 1.004, sw * (d >= 2 ? 3.2 : 2), 4096 / d))), k = sw / W;
+    ui.style.width = W + 'px'; ui.style.height = sh / k + 'px'; const L = getComputedStyle(lap); LW = parseFloat(L.width); LH = parseFloat(L.height); LB = scr.clientLeft; K = k; ui.style.setProperty('--u', LW / 100 / k + 'px'); if (started && !turning && state === 'out') pose();
+  };
+  build(); addEventListener('resize', build);
+
   /* the window sits on whole screen pixels, also when Windows is scaled to 125%, so nothing shifts when its moving picture is replaced by the real one */
   const seat = () => { const sh = $('.winsh', os), all = [win, sh].filter(Boolean), d = devicePixelRatio || 1, px = v => Math.round(v * d) / d; all.forEach(e => e.style.inset = ''); const s = getComputedStyle(win), W = os.clientWidth, H = os.clientHeight, l = px(parseFloat(s.left)), t = px(parseFloat(s.top)), r = px(W - parseFloat(s.right)), b = px(H - parseFloat(s.bottom)); all.forEach(e => e.style.inset = `${t}px ${W - r}px ${H - b}px ${l}px`); };
-  const rest = () => { osd.style.transform = `translate(${-OX}px,${-OY}px)`; osd.style.opacity = 1; osd.classList.add('full'); };
-  const pin = q => {
-    const w = BW, h = BH, [a, b, c, d] = q, dx1 = b[0] - c[0], dx2 = d[0] - c[0], sx = a[0] - b[0] + c[0] - d[0], dy1 = b[1] - c[1], dy2 = d[1] - c[1], sy = a[1] - b[1] + c[1] - d[1], D2 = dx1 * dy2 - dx2 * dy1 || 1e-6, g = (sx * dy2 - dx2 * sy) / D2, i = (dx1 * sy - sx * dy1) / D2;
-    return `matrix3d(${[(b[0] - a[0] + g * b[0]) / w, (b[1] - a[1] + g * b[1]) / w, 0, g / w, (d[0] - a[0] + i * d[0]) / h, (d[1] - a[1] + i * d[1]) / h, 0, i / h, 0, 0, 1, 0, a[0], a[1], 0, 1].map(v => +v.toFixed(9)).join()})`;
-  };
-  /* The camera move is worked out once, before it starts, and handed to the browser as three finished animations (the page's laptop, its tilt, the full-screen desktop). Nothing is measured, laid out or painted again while it runs, so it cannot shake or stutter */
-  const KN = 12, corners = o => marks.map(m => { const r = m.getBoundingClientRect(); return [r.left - o.left, r.top - o.top]; });
+  /* The camera move is worked out once, before it starts; then every frame only puts the next ready position on. Nothing is measured, laid out or painted again while it runs, so it cannot shake or stutter */
+  const corners = o => marks.map(m => { const r = m.getBoundingClientRect(); return [r.left - o.left, r.top - o.top]; });
   const center = q => { const X = q.map(p => p[0]), Y = q.map(p => p[1]); return { x: (Math.min(...X) + Math.max(...X)) / 2, y: (Math.min(...Y) + Math.max(...Y)) / 2, w: Math.max(...X) - Math.min(...X) }; };
   const aim = () => {
-    fitDesk(from); const was = scene.style.transform; scene.style.transform = 'none'; const o = scene.getBoundingClientRect(), Q = []; for (let n = 0; n <= KN; n++) { pose(n / KN); lid.style.transform = hinge(n / KN); Q.push(corners(o)); } scene.style.transform = was; const a = center(Q[0]), b = center(Q[KN]); return { o, a, b, Q, S: BW / b.w };
+    fitDesk(from); const was = scene.style.transform; scene.style.transform = 'none'; const o = scene.getBoundingClientRect(), at = e => { const v = rad(e); wear(v); lid.style.transform = hinge(v); return center(corners(o)); }, a = at(0), b = at(1); scene.style.transform = was; return { o, a, b, S: BW / b.w };
   };
-  const quad = e => { const x = e * KN, n = Math.min(KN - 1, Math.floor(x)), t = x - n, G = k => cam.Q[clamp(k, 0, KN)], A = G(n - 1), B = G(n), C = G(n + 1), E = G(n + 2); return B.map((p, i) => [0, 1].map(d => { const b = B[i][d], c = C[i][d], a = n ? A[i][d] : 2 * b - c, f = n < KN - 1 ? E[i][d] : 2 * c - b; return b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - f + t * (3 * (b - c) + f - a))); })); };
   const shot3 = u => {
     const e = PUSH(u), s = Math.pow(cam.S, e), k = (s - 1) / (cam.S - 1), lx = lerp(cam.a.x, cam.b.x, e), ly = lerp(cam.a.y, cam.b.y, e), x = lerp(cam.o.left + cam.a.x, BW / 2 - OX, k) - lx * s, y = lerp(cam.o.top + cam.a.y, BH / 2 - OY, k) - ly * s;
-    return { scene: `translate(${x - cam.o.left}px,${y - cam.o.top}px) scale(${s})`, lap: tilt(e), osd: pin(quad(e).map(p => [x + p[0] * s, y + p[1] * s])), o: clamp(u / .06), lid: hinge(e) }; /* the lid straightens on its hinge, so the screen faces the camera and the keyboard stays below it */
+    return { scene: `translate(${x - cam.o.left}px,${y - cam.o.top}px) scale(${s})`, v: rad(e) }; /* the lid straightens on its hinge, so the screen faces the camera and the keyboard stays below it */
   };
-  const hold3 = u => { const f = shot3(u); scene.style.transform = f.scene; lap.style.transform = f.lap; osd.style.transform = f.osd; osd.style.opacity = f.o; lid.style.transform = f.lid; };
-  const travel = async (a, b, ms) => {
-    const n = Math.round(ms / 8), F = Array.from({ length: n + 1 }, (_, i) => shot3(lerp(a, b, i / n))), o = { duration: ms, fill: 'both' }, go = [scene.animate(F.map(f => ({ transform: f.scene })), o), lap.animate(F.map(f => ({ transform: f.lap })), o), osd.animate(F.map(f => ({ transform: f.osd, opacity: f.o })), o), lid.animate(F.map(f => ({ transform: f.lid })), o)];
-    await Promise.all(go.map(g => g.finished)); hold3(b); go.forEach(g => g.cancel());
-  };
+  const hold3 = u => { const f = shot3(u); scene.style.transform = f.scene; wear(f.v); lid.style.transform = hinge(f.v); };
+  const travel = (a, b, ms) => new Promise(ok => {
+    const n = Math.round(ms / 4), F = Array.from({ length: n + 1 }, (_, i) => { const f = shot3(lerp(a, b, i / n)); return [f.scene, lapT(f.v), deskT(f.v), hinge(f.v)]; }), E = [scene, lap, ui, lid]; let t0 = 0;
+    const step = t => { if (!t0) t0 = t; const k = Math.min(n, Math.round((t - t0) / ms * n)), f = F[k]; E.forEach((e, i) => e.style.transform = f[i]); k < n ? requestAnimationFrame(step) : ok(); }; requestAnimationFrame(step);
+  });
 
   /* a picture of the open window, for the genie */
   function winShot() {
@@ -497,41 +499,38 @@ const cio = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forE
     $$('.card', body).forEach(b => { const r = b.getBoundingClientRect(); if (r.top < v.bottom && r.bottom > v.top) c.drawImage(shot(b), r.left - o.left, r.top - o.top, r.width, r.height); }); c.restore(); return e;
   }
   const onScreen = () => { const v = body.getBoundingClientRect(); return $$('.card', body).filter(b => { const r = b.getBoundingClientRect(); return r.top < v.bottom && r.bottom > v.top; }); };
-  const twin = b => $(`[data-go="${b.dataset.go}"]`, copy);
   const hush = on => { [...document.body.children].forEach(e => { if (e !== os && e !== $('#genie') && e !== cur && e !== ORD.tray && e.tagName !== 'DIALOG' && e.tagName !== 'SCRIPT') e.inert = on; }); os.inert = !on; };
 
   async function enter(b) {
     if (!usable || state !== 'out' || !D) return; prep(); state = 'busy'; backed = false; from = b; const k = b.dataset.go;
     os.classList.add('snap', 'on', 'still'); seat(); sec = D.sections[k] ? k : 'all'; cat = 'all'; ready = false; hold.clear(); filters(); grid(); body.scrollTop = 0; slide(); titled(); void os.offsetHeight; onScreen().forEach(c => { hold.delete(c); land(c); const i = $('img', c); if (i) i.loading = 'eager'; });
-    document.documentElement.classList.add('inos'); hush(true); try { history.pushState({ os: 1 }, ''); pushed = true; } catch { pushed = false; }
-    const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { os.classList.remove('snap'); ready = true; hold.forEach(c => cio.observe(c)); hold.clear(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
-    if (calm.matches) { fitDesk(b); rest(); return show(); }
-    const f = twin(b) || copy, held = b.matches(':hover,:focus-visible'); if (held) copy.classList.add('quick'); b.classList.add('open'); f.classList.add('open'); if (held) { void copy.offsetHeight; copy.classList.remove('quick'); }
-    /* both desktops freeze in the same moment of the folders' little hello */
-    ui.classList.add('hush'); const A = $$('.fi img', ui), C = $$('.fi img', copy); A.forEach((m, i) => C[i].style.translate = getComputedStyle(m).translate);
+    document.documentElement.classList.add('inos'); try { history.pushState({ os: 1 }, ''); pushed = true; } catch { pushed = false; }
+    const show = () => { win.classList.remove('pre'); win.classList.add('up'); setTimeout(() => { hush(true); os.classList.remove('snap'); ready = true; hold.forEach(c => cio.observe(c)); hold.clear(); state = 'in'; body.focus({ preventScroll: true }); if (backed) leave(); }, 320); };
+    if (calm.matches) { cam = aim(); hold3(1); return show(); }
+    b.classList.add('open'); ui.classList.add('hush');
     win.classList.add('pre'); cam = aim(); hold3(0); await wait(30); for (let i = 0; i < 10 && onScreen().some(c => { const m = $('img', c); return m && !m.complete; }); i++) await wait(40);
-    const sheet = genie.ready({ bmp: winShot(), up: true, from: slot(f), to: () => win.getBoundingClientRect(), ms: 900, done: show }); await frame(); await frame(); const go = travel(0, 1, 1000); await wait(400); copy.classList.add('busy'); await wait(160);
-    f.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
-    genie(sheet); await go; rest(); scene.style.visibility = 'hidden';
+    const sheet = genie.ready({ bmp: winShot(), up: true, from: slot(b), to: () => win.getBoundingClientRect(), ms: 900, done: show }); await frame(); await frame(); const go = travel(0, 1, 1000); await wait(400); ui.classList.add('busy'); await wait(160);
+    b.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
+    genie(sheet); await go;
   }
   async function leave() {
-    if (state !== 'in') return; state = 'busy'; ready = false; const end = () => { os.classList.remove('on'); copy.classList.remove('busy'); osd.style.opacity = 0; ui.classList.remove('hush'); $$('.fi img', copy).forEach(m => m.style.translate = ''); scene.style.transform = scene.style.visibility = lid.style.transform = ''; document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open'); from && from.focus({ preventScroll: true }); wake(); };
+    if (state !== 'in') return; state = 'busy'; ready = false; const end = () => { os.classList.remove('on'); ui.classList.remove('hush', 'busy'); scene.style.transform = lid.style.transform = ''; pose(); document.documentElement.classList.remove('inos'); hush(false); state = 'out'; from && from.classList.remove('open'); from && from.focus({ preventScroll: true }); wake(); };
     if (calm.matches) { win.classList.remove('up'); return end(); }
-    const bmp = winShot(); cam = aim(); osd.classList.remove('full'); scene.style.visibility = ''; hold3(1); const sheet = genie.ready({ bmp, back: true, soft: 130, up: true, from: slot(twin(from) || copy), to: () => win.getBoundingClientRect(), ms: 620, done: () => {} }); await frame(); genie(sheet); setTimeout(() => win.classList.remove('up'), 150);
-    await wait(440); copy.classList.remove('busy'); setTimeout(() => { $$('.fold.open', copy).forEach(f => f.classList.remove('open')); from && from.classList.remove('open'); }, 260); await travel(1, 0, 900); end();
+    const bmp = winShot(); cam = aim(); hold3(1); const sheet = genie.ready({ bmp, back: true, soft: 130, up: true, from: slot(from || ui), to: () => win.getBoundingClientRect(), ms: 620, done: () => {} }); await frame(); genie(sheet); setTimeout(() => win.classList.remove('up'), 150);
+    await wait(440); ui.classList.remove('busy'); setTimeout(() => from && from.classList.remove('open'), 260); await travel(1, 0, 900); end();
   }
   const ask = () => { if (state !== 'in') return; if (pushed) { pushed = false; history.back(); setTimeout(leave, 160); } else leave(); };
   let backed = false; /* back was pressed while the window was still opening */
   addEventListener('popstate', () => { pushed = false; if (state === 'busy') backed = true; else leave(); });
-  $$('.dots,.leave', win).forEach(b => b.addEventListener('click', ask)); osd.addEventListener('click', ask);
+  $$('.dots,.leave', win).forEach(b => b.addEventListener('click', ask)); os.addEventListener('click', e => { if (e.target === os) ask(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && state === 'in' && !$('#player').open && !$('#order').open) ask(); });
   os.addEventListener('wheel', e => { if (!body.contains(e.target)) e.preventDefault(); }, { passive: false });
-  addEventListener('resize', () => { if (state !== 'out') seat(); if (state === 'in') { fitDesk(from); rest(); } });
+  addEventListener('resize', () => { if (state !== 'out') seat(); if (state === 'in') { cam = aim(); hold3(1); } });
   $$('[data-go]', ui).forEach(b => b.addEventListener('click', () => b.dataset.go === 'about' ? $('#about').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }) : enter(b)));
 
   if (calm.matches) still();
   else {
-    spin.style.transform = A; lap.style.scale = .86;
+    spin.style.transform = A; lap.style.scale = .86; const hid = () => { if (!started) { ui.style.transform = deskT({ ...rad(0), y: 0, rx: 0, ry: 0, sx: -7, sy: -168, z: .86 }); ui.style.opacity = 0; } }; hid(); addEventListener('resize', hid);
     const begin = () => { if (started) return; const r = scene.getBoundingClientRect(); if (r.bottom < 60) still(); else if (r.top + r.height * .45 < innerHeight) play(); };
     addEventListener('scroll', begin, { passive: true }); addEventListener('resize', begin); $('#work').addEventListener('gridready', begin);
     if (fine) $('#work').addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; });
