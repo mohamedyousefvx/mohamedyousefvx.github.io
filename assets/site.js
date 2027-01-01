@@ -142,7 +142,7 @@ function draw() {
     /* before they turn, the pieces step apart and get a little smaller, so each one turns inside its own space */
     const e = key(t, 2.3 + i * .04, 4.2 + i * .04, LINK) - key(t, 4.7 + i * .04, 7 + i * .04, LINK), sp = key(t, 2.5 + i * .1, 5.5 + i * .1, bez(.42, 0, .3, 1)) * SPIN[i], solid = Math.abs(sp) >= 90; /* the footage turns away and the logo itself turns in */
     const rawX = p.x + (i - 2) * spread * U, rawY = p.y + (i % 2 ? 26 : -18) * U + (1 - inn) * 900 * U;
-    const X = lerp(rawX, 0, a) + e * (i - 2) * 86 * U, Y = lerp(rawY, 0, a), sc = lerp(grow, 1, a) * (1 - e * .35), rot = lerp(TILT[i] + (1 - inn) * 22, 0, a);
+    const X = lerp(rawX, 0, a) + e * ((i - 2) * (small() ? 72 : 86) - (small() ? 0 : 48)) * U, Y = lerp(rawY, 0, a), sc = lerp(grow, 1, a) * (1 - e * .35), rot = lerp(TILT[i] + (1 - inn) * 22, 0, a);
     const pose = `translate3d(${X}px,${Y}px,0) rotateZ(${rot + e * TILT[i] * 1.2}deg) rotateY(${sp}deg) scale(${sc})`; p.e.style.transform = pose;
     p.f.style.visibility = q >= 1 ? 'hidden' : 'visible'; p.f.style.opacity = cut ? (1 - q) * .8 : clamp(inn * 4); p.f.style.transform = `translateY(${q * 260 * U}px) rotate(${q * TILT[i] * 2}deg)`; p.f.style.filter = cut && t < c + .1 ? 'brightness(1.8)' : 'none';
     const gr = key(t, 1.7 + i * .17, 2.5 + i * .17, SOFT); if (G) { if (cut) G.part(i, pose, th, { mix: gr, gold: Math.abs(sp) >= 180, melt: mg * 1.35 }); return; } p.r.style.opacity = cut && gr < 1 ? 1 : 0; p.c.style.opacity = solid ? 0 : gr; p.g.style.opacity = solid ? left : 0;
