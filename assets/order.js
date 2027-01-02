@@ -6,14 +6,14 @@ const HOME = window.PREVIEW ? 'https://mohamedyousefvx.github.io/' : location.hr
 const link = p => `${HOME}v/${encodeURIComponent(p.id)}/`, ar = v => /[\u0600-\u06ff]/.test(v), all = () => kit.data().projects.filter(p => p.status !== 'draft'), find = id => all().find(p => p.id === id);
 const ICON = { copy: 'M9.500 14.500l5-5M8 11l-2 2a3.500 3.500 0 0 0 5 5l2-2M16 13l2-2a3.500 3.500 0 0 0-5-5l-2 2', add: 'M12 5.500v13M5.500 12h13', done: 'M5.500 12.500l4.300 4.300L18.500 8' };
 const icon = k => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', true); p.setAttribute('d', ICON[k]); s.append(p); return s; };
-let picks = []; try { picks = JSON.parse(localStorage.getItem(KEY)) || []; } catch {} if (!Array.isArray(picks)) picks = [];
+let picks = []; try { localStorage.removeItem(KEY); } catch {} /* the choice lives only while the page is open: a refresh starts from zero */
 /* a video is chosen once, in every folder that shows it, also if it was added to the website twice */
 const same = (a, b) => a === b || (!!kit.data() && (find(a)?.youtube || a) === (find(b)?.youtube || b));
-const has = id => picks.some(x => same(x.id, id)), keep = () => { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch {} };
+const has = id => picks.some(x => same(x.id, id));
 
 /* ---------- small message ---------- */
 let tt; const toast = (m, act, fn) => { let t = $('.note2'); if (!t) { t = el('p', 'note2'); t.setAttribute('role', 'status'); } const top = [...$$('dialog')].filter(d => d.open).at(-1) || document.body; top.append(t); t.textContent = m; if (act) { const b = el('button', '', act); b.type = 'button'; b.addEventListener('click', () => { t.classList.remove('in'); fn(); }); t.append(b); } t.classList.remove('in'); void t.offsetWidth; t.classList.add('in'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('in'), act ? 6000 : 2800); };
-function clear() { const was = picks; picks = []; keep(); sync(); if ($('#order').open) $('#order').close(); toast(say('or.cleared'), say('or.undo'), () => { picks = was; keep(); sync(); }); }
+function clear() { const was = picks; picks = []; sync(); if ($('#order').open) $('#order').close(); toast(say('or.cleared'), say('or.undo'), () => { picks = was; sync(); }); }
 async function copy(p) {
   const u = link(p); let ok = false; try { await navigator.clipboard.writeText(u); ok = true; } catch { const i = el('textarea'); i.value = u; i.style.cssText = 'position:fixed;opacity:0'; ([...$$('dialog')].filter(d => d.open).at(-1) || document.body).append(i); i.select(); try { ok = document.execCommand('copy'); } catch {} i.remove(); }
   toast(ok ? say('or.copied') + (window.PREVIEW ? '. It works once the website is online.' : '') : u);
@@ -27,7 +27,7 @@ function acts(p, wide) {
 function mark(k, wide = k.parentNode?.classList.contains('pacts')) { const on = has(k.dataset.id), l = say(on ? 'or.added' : 'or.add'); k.setAttribute('aria-pressed', on); k.replaceChildren(icon(on ? 'done' : 'add')); if (wide) k.append(el('span', '', l)); else { k.append(el('span', 'lg', l), el('span', 'sm', on ? l : say('or.adds'))); k.setAttribute('aria-label', l); } }
 function toggle(p, k) {
   if (has(p.id)) picks = picks.filter(x => !same(x.id, p.id)); else { if (picks.length >= MAX) return toast(`You can choose up to ${MAX} videos.`); picks.push({ id: p.id, note: '' }); }
-  keep(); sync(); const card = k.closest('.cell')?.querySelector('.card'); if (has(p.id) && card && !kit.calm()) kit.genie({ bmp: kit.shot(card), back: true, up: true, from: () => { const r = tray.getBoundingClientRect(); return { x: r.left + 46, y: r.top + r.height * .5, w: 40 }; }, to: () => card.getBoundingClientRect(), ms: 640, done: () => { tray.animate([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); } });
+  sync(); const card = k.closest('.cell')?.querySelector('.card'); if (has(p.id) && card && !kit.calm()) kit.genie({ bmp: kit.shot(card), back: true, up: true, from: () => { const r = tray.getBoundingClientRect(); return { x: r.left + 46, y: r.top + r.height * .5, w: 40 }; }, to: () => card.getBoundingClientRect(), ms: 640, done: () => { tray.animate([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 380, easing: 'ease-out' }); } });
 }
 /* the buttons are part of the picture that flies, so they never pop in after it lands */
 const paths = Object.fromEntries(Object.entries(ICON).map(([k, d]) => [k, new Path2D(d)]));
@@ -45,7 +45,6 @@ function sync() {
   if (!kit.data()) return; picks = picks.filter(x => find(x.id)); $$('.pick').forEach(k => mark(k)); const n = picks.length; tray.hidden = !n; document.documentElement.classList.toggle('hastray', !!n); if (!n) return;
   const pile = el('span', 'pile'); pile.append(...picks.slice(-3).map(x => small(find(x.id)))); const no = el('button', 'tno', say('or.clear')); no.type = 'button'; no.addEventListener('click', clear); const go = el('button', 'tgo', say('or.send')); go.type = 'button'; go.addEventListener('click', () => show('form')); tray.replaceChildren(pile, el('b', '', say(n === 1 ? 'or.one' : 'or.many', n)), no, go);
 }
-addEventListener('storage', e => { if (e.key !== KEY) return; try { picks = JSON.parse(e.newValue) || []; } catch { picks = []; } sync(); });
 { const t = $('.timeline'); if (t) new IntersectionObserver(([e]) => tray.classList.toggle('lift', e.isIntersecting)).observe(t); }
 
 /* ---------- the order window ---------- */
@@ -57,7 +56,7 @@ const field = (l, i) => { const b = el('label', '', l); i.dir = 'auto'; b.append
 function frame(title, text, ...kids) { const box = el('div', 'obox glass'), h = el('div', 'oh'), x = btn('', 'ox', () => dlg.close()), t = el('div'); x.setAttribute('aria-label', 'Close'); t.append(el('h2', '', title), el('p', '', text)); h.append(t, x); box.append(h, ...kids); dlg.replaceChildren(box); if (!dlg.open) { dlg.append(kit.cursor); dlg.showModal(); } else dlg.append(kit.cursor); }
 function show(v) { v === 'form' ? form() : send(v); }
 function form() {
-  const list = el('div', 'olist'), f = el('form', 'oform'), rows = () => { list.replaceChildren(...picks.map(x => { const p = find(x.id), r = el('div', 'orow'), b = btn('', 'oth', () => kit.open(p)), t = el('div', 'ot'), i = el('input'); b.setAttribute('aria-label', `Play ${p.title}`); b.append(small(p)); i.value = x.note || ''; i.maxLength = 160; i.placeholder = say('or.note'); i.setAttribute('aria-label', `${say('or.note')}: ${p.title}`); i.dir = 'auto'; i.addEventListener('input', () => { x.note = i.value; keep(); }); const n = el('b', '', p.title); n.dir = 'auto'; t.append(n, i); const d = btn('', 'ox', () => { picks = picks.filter(y => y !== x); keep(); sync(); picks.length ? rows() : dlg.close(); }); d.setAttribute('aria-label', `Remove ${p.title}`); r.append(b, t, d); return r; })); };
+  const list = el('div', 'olist'), f = el('form', 'oform'), rows = () => { list.replaceChildren(...picks.map(x => { const p = find(x.id), r = el('div', 'orow'), b = btn('', 'oth', () => kit.open(p)), t = el('div', 'ot'), i = el('input'); b.setAttribute('aria-label', `Play ${p.title}`); b.append(small(p)); i.value = x.note || ''; i.maxLength = 160; i.placeholder = say('or.note'); i.setAttribute('aria-label', `${say('or.note')}: ${p.title}`); i.dir = 'auto'; i.addEventListener('input', () => { x.note = i.value; }); const n = el('b', '', p.title); n.dir = 'auto'; t.append(n, i); const d = btn('', 'ox', () => { picks = picks.filter(y => y !== x); sync(); picks.length ? rows() : dlg.close(); }); d.setAttribute('aria-label', `Remove ${p.title}`); r.append(b, t, d); return r; })); };
   rows(); const name = el('input'); name.required = true; name.maxLength = 60; name.autocomplete = 'name'; name.value = F.name; const when = el('input'); when.maxLength = 60; when.value = F.when; const msg = el('textarea'); msg.rows = 3; msg.maxLength = 600; msg.value = F.msg;
   const types = [...Object.values(kit.data().sections).map(s => s.label), say('or.both')], ty = el('div', 'chips'), fs = el('fieldset'); const tys = () => ty.replaceChildren(...types.map(t => { const b = btn(t, '', () => { F.type = F.type === t ? '' : t; tys(); }); b.setAttribute('aria-pressed', F.type === t); return b; })); tys(); fs.append(el('legend', '', say('or.type')), ty);
   const go = btn(say('or.make'), 'ogo'); go.type = 'submit'; f.append(field(say('or.name'), name), fs, field(say('or.when'), when), field(say('or.msg'), msg), go);
